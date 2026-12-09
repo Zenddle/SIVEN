@@ -57,7 +57,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | `[x]` | T-06 | Seeder data uji | 1 | 70% | S | M | Done |
 | `[x]` | T-07 | Autentikasi (Sanctum) | 2 | 30% | M | M | Done |
 | `[x]` | T-08 | Otorisasi: role & kepemilikan | 2 | 30% | M | M | Done |
-| `[ ]` | T-09 | Penanganan error, format seragam, Request ID, logging | 2 | 30% | M | M | To Do |
+| `[x]` | T-09 | Penanganan error, format seragam, Request ID, logging | 2 | 30% | M | M | Done |
 | `[ ]` | T-10 | Helper uang (bcmath) | 3 | 30% | S | M | Backlog |
 | `[ ]` | T-11 | Produk: daftar, cari, detail | 3 | 70% | M | M | Backlog |
 | `[ ]` | T-12 | Produk (admin): tambah, ubah, (non)aktifkan | 3 | 30% | M | M | Backlog |
