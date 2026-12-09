@@ -49,8 +49,8 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | Status | Kartu | Judul | Fase | Label | Ukuran | Pri | Kolom |
 |:---:|---|---|:---:|:---:|:---:|:---:|---|
 | `[x]` | T-00 | Tulis & review empat dokumen konteks | 0 | — | M | M | Done |
-| `[ ]` | T-01 | Repositori GitHub & struktur awal | 1 | 70% | S | M | To Do |
-| `[ ]` | T-02 | Setup server Laravel + MySQL | 1 | 70% | M | M | To Do |
+| `[x]` | T-01 | Repositori GitHub & struktur awal | 1 | 70% | S | M | Done |
+| `[x]` | T-02 | Setup server Laravel + MySQL | 1 | 70% | M | M | Done |
 | `[ ]` | T-03 | Setup klien Vue | 1 | 70% | M | M | To Do |
 | `[ ]` | T-04 | Migrasi database dengan constraint | 1 | 70% | M | M | To Do |
 | `[ ]` | T-05 | Model, relasi, factory | 1 | 70% | M | M | To Do |
@@ -111,7 +111,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | Fase | Fokus | Kartu | Label dominan | Progres (`[x]`/total) |
 |---|---|---|---|:---:|
 | 0 | Konteks | T-00 | — | 1/1 |
-| 1 | Fondasi | T-01 … T-06 | 70% | 0/6 |
+| 1 | Fondasi | T-01 … T-06 | 70% | 2/6 |
 | 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 0/3 |
 | 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 0/5 |
 | 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 0/2 |
@@ -740,6 +740,8 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 |---|---|---|---|
 | 2026-12-09 | T-00 | To Do → In Review | Dokumen konteks disusun; menunggu review dan konfirmasi keputusan D-01…D-09 (`[~]`) |
 | 2026-12-09 | T-00 | In Review → Done | Keempat dokumen ditinjau; asumsi A-01…A-06 dan keputusan D-01…D-09 dikonfirmasi. Versi MySQL aktual menjadi prasyarat T-02. |
+| 2026-12-09 | T-01 | To Do → Done | Repo terhubung ke GitHub; commit awal dengan struktur Laravel. |
+| 2026-12-09 | T-02 | To Do → Done | MySQL 8.0+ terkonfigurasi; `bcmath` aktif; `migrate:fresh --seed` sukses. |
 
 ### 9.2 Catatan masalah & keputusan
 
