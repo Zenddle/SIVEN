@@ -42,7 +42,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 
 | 📥 Backlog | 📋 To Do | 🔧 In Progress | 🔍 In Review | ✅ Done |
 |---|---|---|---|---|
-| T-10 … T-38 | T-08 … T-09 | — | — | T-00, T-07 |
+| T-10 … T-38 | T-09 | — | — | T-00, T-07, T-08 |
 
 **Papan Status per kartu** (perbarui setiap kartu berpindah; riwayat perpindahan di §9.1):
 
@@ -56,7 +56,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | `[x]` | T-05 | Model, relasi, factory | 1 | 70% | M | M | Done |
 | `[x]` | T-06 | Seeder data uji | 1 | 70% | S | M | Done |
 | `[x]` | T-07 | Autentikasi (Sanctum) | 2 | 30% | M | M | Done |
-| `[ ]` | T-08 | Otorisasi: role & kepemilikan | 2 | 30% | M | M | To Do |
+| `[x]` | T-08 | Otorisasi: role & kepemilikan | 2 | 30% | M | M | Done |
 | `[ ]` | T-09 | Penanganan error, format seragam, Request ID, logging | 2 | 30% | M | M | To Do |
 | `[ ]` | T-10 | Helper uang (bcmath) | 3 | 30% | S | M | Backlog |
 | `[ ]` | T-11 | Produk: daftar, cari, detail | 3 | 70% | M | M | Backlog |
@@ -112,13 +112,13 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 |---|---|---|---|:---:|
 | 0 | Konteks | T-00 | — | 1/1 |
 | 1 | Fondasi | T-01 … T-06 | 70% | 6/6 |
-| 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 1/3 |
+| 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 2/3 |
 | 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 0/5 |
 | 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 0/2 |
 | 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 0/10 |
 | 6 | Klien (Vue) | T-27 … T-33 | 70% | 0/7 |
 | 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 0/5 |
-| | **Total** | | | **7/39** |
+| | **Total** | | | **8/39** |
 
 > Perbarui kolom Progres setiap kartu mencapai `[x]`.
 
@@ -321,13 +321,13 @@ dan jangan mengubah bagian lain.
 - **Fokus review:**
   - [ ] tidak ada pembeda pesan antara "email salah" dan "password salah"; token benar-benar dicabut.
 
-#### [ ] T-08 · Otorisasi: role & kepemilikan `[30%]` · M · M
+#### [x] T-08 · Otorisasi: role & kepemilikan `[30%]` · M · M
 - **Bergantung pada:** T-07
 - **Terkait:** FR-04; SEC-01, SEC-02, SEC-06; BR-13, BR-14; TC-14, TC-15, TC-16
 - **Instruksi ke AI:** middleware `EnsureRole`; `SalePolicy::view`; grup route sesuai matriks `ARCHITECTURE.md` §9.1; tes keamanan (tanpa token, role salah, IDOR).
 - **Selesai jika:**
-  - [ ] semua baris matriks §9.1 terbukti oleh tes (401/403/404 sesuai)
-  - [ ] kasir tidak dapat membuka penjualan kasir lain
+  - [x] semua baris matriks §9.1 terbukti oleh tes (401/403/404 sesuai)
+  - [x] kasir tidak dapat membuka penjualan kasir lain
 - **Fokus review:**
   - [ ] otorisasi ada di server, bukan hanya UI; query riwayat kasir selalu difilter `user_id`.
 
@@ -747,6 +747,7 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-09 | T-05 | To Do → Done | Model User, Product, Transaction, TransactionItem dengan factory; `Seeder` sukses. |
 | 2026-12-09 | T-06 | To Do → Done | UserSeeder (1 admin, 2 kasir), ProductSeeder (≥10 produk) berhasil. |
 | 2026-12-09 | T-07 | To Do → Done | Auth Sanctum: login, logout, me, rate limit 5/menit, token expiry. |
+| 2026-12-09 | T-08 | To Do → Done | Otorisasi: EnsureRole middleware, SalePolicy, route matriks, 23 tes IDOR/role. |
 
 ### 9.2 Catatan masalah & keputusan
 
