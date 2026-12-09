@@ -42,7 +42,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 
 | 📥 Backlog | 📋 To Do | 🔧 In Progress | 🔍 In Review | ✅ Done |
 |---|---|---|---|---|
-| T-10 … T-38 | T-01 … T-09 | — | — | T-00 |
+| T-10 … T-38 | T-08 … T-09 | — | — | T-00, T-07 |
 
 **Papan Status per kartu** (perbarui setiap kartu berpindah; riwayat perpindahan di §9.1):
 
@@ -55,7 +55,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | `[x]` | T-04 | Migrasi database dengan constraint | 1 | 70% | M | M | Done |
 | `[x]` | T-05 | Model, relasi, factory | 1 | 70% | M | M | Done |
 | `[x]` | T-06 | Seeder data uji | 1 | 70% | S | M | Done |
-| `[ ]` | T-07 | Autentikasi (Sanctum) | 2 | 30% | M | M | To Do |
+| `[x]` | T-07 | Autentikasi (Sanctum) | 2 | 30% | M | M | Done |
 | `[ ]` | T-08 | Otorisasi: role & kepemilikan | 2 | 30% | M | M | To Do |
 | `[ ]` | T-09 | Penanganan error, format seragam, Request ID, logging | 2 | 30% | M | M | To Do |
 | `[ ]` | T-10 | Helper uang (bcmath) | 3 | 30% | S | M | Backlog |
@@ -112,13 +112,13 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 |---|---|---|---|:---:|
 | 0 | Konteks | T-00 | — | 1/1 |
 | 1 | Fondasi | T-01 … T-06 | 70% | 6/6 |
-| 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 0/3 |
+| 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 1/3 |
 | 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 0/5 |
 | 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 0/2 |
 | 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 0/10 |
 | 6 | Klien (Vue) | T-27 … T-33 | 70% | 0/7 |
 | 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 0/5 |
-| | **Total** | | | **6/39** |
+| | **Total** | | | **7/39** |
 
 > Perbarui kolom Progres setiap kartu mencapai `[x]`.
 
@@ -307,17 +307,17 @@ dan jangan mengubah bagian lain.
 
 ### FASE 2 — Auth & Keamanan (30% keamanan)
 
-#### [ ] T-07 · Autentikasi (Sanctum) `[30%]` · M · M
+#### [x] T-07 · Autentikasi (Sanctum) `[30%]` · M · M
 - **Bergantung pada:** T-06
 - **Keputusan terkait:** D-06 (penyimpanan token), dikonfirmasi
 - **Terkait:** FR-01–FR-03; SEC-03, SEC-04, SEC-09; EC-14; TC-14, TC-17
 - **Instruksi ke AI:** `POST /auth/login`, `POST /auth/logout`, `GET /me`; token ber-expiry (`SANCTUM_EXPIRATION`); logout mencabut token; `RateLimiter` login 5/menit (email+IP); pesan gagal **generik**.
 - **Selesai jika:**
-  - [ ] login benar → token
-  - [ ] salah → 401 generik
-  - [ ] logout membuat token lama 401
-  - [ ] percobaan ke-6 → 429
-  - [ ] respons tidak memuat hash password
+  - [x] login benar → token
+  - [x] salah → 401 generik
+  - [x] logout membuat token lama 401
+  - [x] percobaan ke-6 → 429
+  - [x] respons tidak memuat hash password
 - **Fokus review:**
   - [ ] tidak ada pembeda pesan antara "email salah" dan "password salah"; token benar-benar dicabut.
 
@@ -746,6 +746,7 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-09 | T-04 | To Do → Done | Migrasi users, products, transactions, transaction_items; `migrate:fresh` sukses. |
 | 2026-12-09 | T-05 | To Do → Done | Model User, Product, Transaction, TransactionItem dengan factory; `Seeder` sukses. |
 | 2026-12-09 | T-06 | To Do → Done | UserSeeder (1 admin, 2 kasir), ProductSeeder (≥10 produk) berhasil. |
+| 2026-12-09 | T-07 | To Do → Done | Auth Sanctum: login, logout, me, rate limit 5/menit, token expiry. |
 
 ### 9.2 Catatan masalah & keputusan
 
