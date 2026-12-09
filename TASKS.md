@@ -51,10 +51,10 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | `[x]` | T-00 | Tulis & review empat dokumen konteks | 0 | — | M | M | Done |
 | `[x]` | T-01 | Repositori GitHub & struktur awal | 1 | 70% | S | M | Done |
 | `[x]` | T-02 | Setup server Laravel + MySQL | 1 | 70% | M | M | Done |
-| `[ ]` | T-03 | Setup klien Vue | 1 | 70% | M | M | To Do |
-| `[ ]` | T-04 | Migrasi database dengan constraint | 1 | 70% | M | M | To Do |
-| `[ ]` | T-05 | Model, relasi, factory | 1 | 70% | M | M | To Do |
-| `[ ]` | T-06 | Seeder data uji | 1 | 70% | S | M | To Do |
+| `[x]` | T-03 | Setup klien Vue | 1 | 70% | M | M | Done |
+| `[x]` | T-04 | Migrasi database dengan constraint | 1 | 70% | M | M | Done |
+| `[x]` | T-05 | Model, relasi, factory | 1 | 70% | M | M | Done |
+| `[x]` | T-06 | Seeder data uji | 1 | 70% | S | M | Done |
 | `[ ]` | T-07 | Autentikasi (Sanctum) | 2 | 30% | M | M | To Do |
 | `[ ]` | T-08 | Otorisasi: role & kepemilikan | 2 | 30% | M | M | To Do |
 | `[ ]` | T-09 | Penanganan error, format seragam, Request ID, logging | 2 | 30% | M | M | To Do |
@@ -111,14 +111,14 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | Fase | Fokus | Kartu | Label dominan | Progres (`[x]`/total) |
 |---|---|---|---|:---:|
 | 0 | Konteks | T-00 | — | 1/1 |
-| 1 | Fondasi | T-01 … T-06 | 70% | 2/6 |
+| 1 | Fondasi | T-01 … T-06 | 70% | 6/6 |
 | 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 0/3 |
 | 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 0/5 |
 | 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 0/2 |
 | 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 0/10 |
 | 6 | Klien (Vue) | T-27 … T-33 | 70% | 0/7 |
 | 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 0/5 |
-| | **Total** | | | **1/39** |
+| | **Total** | | | **6/39** |
 
 > Perbarui kolom Progres setiap kartu mencapai `[x]`.
 
@@ -742,6 +742,10 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-09 | T-00 | In Review → Done | Keempat dokumen ditinjau; asumsi A-01…A-06 dan keputusan D-01…D-09 dikonfirmasi. Versi MySQL aktual menjadi prasyarat T-02. |
 | 2026-12-09 | T-01 | To Do → Done | Repo terhubung ke GitHub; commit awal dengan struktur Laravel. |
 | 2026-12-09 | T-02 | To Do → Done | MySQL 8.0+ terkonfigurasi; `bcmath` aktif; `migrate:fresh --seed` sukses. |
+| 2026-12-09 | T-03 | To Do → Done | Vue 3 + Vite client; dev server di localhost:5173; push ke GitHub. |
+| 2026-12-09 | T-04 | To Do → Done | Migrasi users, products, transactions, transaction_items; `migrate:fresh` sukses. |
+| 2026-12-09 | T-05 | To Do → Done | Model User, Product, Transaction, TransactionItem dengan factory; `Seeder` sukses. |
+| 2026-12-09 | T-06 | To Do → Done | UserSeeder (1 admin, 2 kasir), ProductSeeder (≥10 produk) berhasil. |
 
 ### 9.2 Catatan masalah & keputusan
 
