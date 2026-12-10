@@ -18,9 +18,10 @@ class Product extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'sku',
         'name',
         'price',
-        'stock',
+        'is_active',
     ];
 
     /**
@@ -33,6 +34,7 @@ class Product extends Model
         return [
             'price' => 'decimal:2',
             'stock' => 'integer',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -44,5 +46,36 @@ class Product extends Model
     public function transactionItems(): HasMany
     {
         return $this->hasMany(TransactionItem::class);
+    }
+
+    /**
+     * Scope: active products only.
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', true);
+    }
+
+    /**
+     * Scope: search by name or SKU (prefix match).
+     */
+    public function scopeSearch($query, ?string $term)
+    {
+        if (! $term) {
+            return $query;
+        }
+
+        return $query->where(function ($q) use ($term) {
+            $q->where('name', 'like', $term.'%')
+                ->orWhere('sku', 'like', $term.'%');
+        });
+    }
+
+    /**
+     * Scope: low stock products (stock below threshold).
+     */
+    public function scopeLowStock($query, int $threshold = 10)
+    {
+        return $query->where('stock', '<', $threshold);
     }
 }

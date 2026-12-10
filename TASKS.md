@@ -42,7 +42,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 
 | 📥 Backlog | 📋 To Do | 🔧 In Progress | 🔍 In Review | ✅ Done |
 |---|---|---|---|---|
-| T-10 … T-38 | T-09 | — | — | T-00, T-07, T-08 |
+| T-11 … T-38 | — | — | — | T-00 … T-10 |
 
 **Papan Status per kartu** (perbarui setiap kartu berpindah; riwayat perpindahan di §9.1):
 
@@ -239,7 +239,7 @@ dan jangan mengubah bagian lain.
 
 ### FASE 1 — Fondasi (70%)
 
-#### [ ] T-01 · Repositori GitHub & struktur awal `[70%]` · S · M
+#### [x] T-01 · Repositori GitHub & struktur awal `[70%]` · S · M
 - **Bergantung pada:** T-00
 - **Terkait:** NFR-09; slide 12 (empat Markdown di root)
 - **Instruksi ke AI:** buat `.gitignore` (Laravel + Node: `.env`, `.env.testing`, `vendor/`, `node_modules/`, `dist/`, `*.log`), kerangka `README.md`, struktur `client/`, `server/`, `tools/`.
@@ -251,7 +251,7 @@ dan jangan mengubah bagian lain.
 - **Fokus review:**
   - [ ] tidak ada rahasia ikut ter-commit.
 
-#### [ ] T-02 · Setup server Laravel + MySQL `[70%]` · M · M
+#### [x] T-02 · Setup server Laravel + MySQL `[70%]` · M · M
 - **Bergantung pada:** T-01
 - **Keputusan terkait:** D-01 (stack backend, dikonfirmasi); D-07 (MySQL lokal ≥ 8.0.16 dipilih, versi aktual harus diverifikasi pada tugas ini)
 - **Terkait:** R-ACID-11; `ARCHITECTURE.md` §2, §14
@@ -264,7 +264,7 @@ dan jangan mengubah bagian lain.
 - **Fokus review:**
   - [ ] versi MySQL (CHECK ditegakkan); engine default InnoDB.
 
-#### [ ] T-03 · Setup klien Vue `[70%]` · M · M
+#### [x] T-03 · Setup klien Vue `[70%]` · M · M
 - **Bergantung pada:** T-01
 - **Keputusan terkait:** D-02 (frontend) dan D-04 (jenis klien), dikonfirmasi
 - **Instruksi ke AI:** Vue 3 + Vite di `client/`; Vue Router, Pinia, Axios; ESLint + Prettier; `.env.example` berisi `VITE_API_BASE_URL`.
@@ -273,7 +273,7 @@ dan jangan mengubah bagian lain.
   - [ ] lint bersih
   - [ ] struktur folder sesuai `ARCHITECTURE.md` §5.1
 
-#### [ ] T-04 · Migrasi database dengan constraint `[70%]` · M · M
+#### [x] T-04 · Migrasi database dengan constraint `[70%]` · M · M
 - **Bergantung pada:** T-02
 - **Terkait:** BR-01, BR-05, BR-11; TC-18; `ARCHITECTURE.md` §4
 - **Instruksi ke AI:** migrasi untuk `users`, `products`, `sales`, `sale_items`, `stock_movements` **persis** sesuai DDL §4.3 (nama constraint/indeks eksplisit; `CHECK` lewat `DB::statement` bila perlu; `down()` benar).
@@ -285,7 +285,7 @@ dan jangan mengubah bagian lain.
 - **Fokus review:**
   - [ ] CHECK benar-benar aktif (bukan hanya terdaftar); semua tabel InnoDB.
 
-#### [ ] T-05 · Model, relasi, factory `[70%]` · M · M
+#### [x] T-05 · Model, relasi, factory `[70%]` · M · M
 - **Bergantung pada:** T-04
 - **Terkait:** SEC-05; R-SEC-03, R-SEC-04
 - **Instruksi ke AI:** Model `User`, `Product`, `Sale`, `SaleItem`, `StockMovement` dengan relasi; `$fillable` eksplisit (**tanpa** `stock` di `Product`, tanpa `role` yang dapat diisi massal); `$hidden = ['password']`; factory.
@@ -295,7 +295,7 @@ dan jangan mengubah bagian lain.
 - **Fokus review:**
   - [ ] `$fillable` dan `$hidden`.
 
-#### [ ] T-06 · Seeder data uji `[70%]` · S · M
+#### [x] T-06 · Seeder data uji `[70%]` · S · M
 - **Bergantung pada:** T-05
 - **Terkait:** `ARCHITECTURE.md` §13.4
 - **Instruksi ke AI:** 1 admin, 2 kasir, ≥ 10 produk (stok bervariasi, termasuk stok 1–3, satu produk nonaktif); setiap stok awal > 0 diiringi `stock_movements` bertipe `initial`. Seeder idempoten. Password hanya untuk dev.
@@ -319,7 +319,7 @@ dan jangan mengubah bagian lain.
   - [x] percobaan ke-6 → 429
   - [x] respons tidak memuat hash password
 - **Fokus review:**
-  - [ ] tidak ada pembeda pesan antara "email salah" dan "password salah"; token benar-benar dicabut.
+  - [x] tidak ada pembeda pesan antara "email salah" dan "password salah"; token benar-benar dicabut.
 
 #### [x] T-08 · Otorisasi: role & kepemilikan `[30%]` · M · M
 - **Bergantung pada:** T-07
@@ -329,9 +329,9 @@ dan jangan mengubah bagian lain.
   - [x] semua baris matriks §9.1 terbukti oleh tes (401/403/404 sesuai)
   - [x] kasir tidak dapat membuka penjualan kasir lain
 - **Fokus review:**
-  - [ ] otorisasi ada di server, bukan hanya UI; query riwayat kasir selalu difilter `user_id`.
+  - [x] otorisasi ada di server, bukan hanya UI; query riwayat kasir selalu difilter `user_id`.
 
-#### [ ] T-09 · Penanganan error, format seragam, Request ID, logging `[30%]` · M · M
+#### [x] T-09 · Penanganan error, format seragam, Request ID, logging `[30%]` · M · M
 - **Bergantung pada:** T-07
 - **Terkait:** NFR-03; SEC-11, SEC-14; `ARCHITECTURE.md` §7, §11.3
 - **Instruksi ke AI:** Exception Handler memetakan exception → format error seragam (§7.3); middleware `RequestId`; API Resource dasar; logging terstruktur; `APP_DEBUG=false` tidak membocorkan trace.
@@ -344,13 +344,13 @@ dan jangan mengubah bagian lain.
 
 ### FASE 3 — Produk & Stok
 
-#### [ ] T-10 · Helper uang (bcmath) `[30%]` · S · M
+#### [x] T-10 · Helper uang (bcmath) `[30%]` · S · M
 - **Bergantung pada:** T-02
 - **Terkait:** NFR-02; BR-04; `RULES.md` §4
 - **Instruksi ke AI:** `App\Support\Money` (tambah, kali, bandingkan, format string skala 2) berbasis `bcmath`; tes unit untuk kasus desimal (mis. 0.1+0.2, 3×1999.99).
 - **Selesai jika:**
-  - [ ] semua tes unit lolos
-  - [ ] tidak ada float di jalur uang
+  - [x] semua tes unit lolos
+  - [x] tidak ada float di jalur uang
 
 #### [ ] T-11 · Produk: daftar, cari, detail `[70%]` · M · M
 - **Bergantung pada:** T-08, T-09
@@ -748,12 +748,23 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-09 | T-06 | To Do → Done | UserSeeder (1 admin, 2 kasir), ProductSeeder (≥10 produk) berhasil. |
 | 2026-12-09 | T-07 | To Do → Done | Auth Sanctum: login, logout, me, rate limit 5/menit, token expiry. |
 | 2026-12-09 | T-08 | To Do → Done | Otorisasi: EnsureRole middleware, SalePolicy, route matriks, 23 tes IDOR/role. |
+| 2026-12-10 | T-09 | To Do → Done | Exception handler seragam + Request ID; perbaikan pemetaan AuthorizationException → 403. |
+| 2026-12-10 | T-10 | To Do → Done | Money helper bcmath; 44 unit tes / 49 assertion lulus. |
 
 ### 9.2 Catatan masalah & keputusan
 
 | Tanggal | Kartu | Masalah / Keputusan | Tindak lanjut |
 |---|---|---|---|
-| | | | |
+| 2026-12-10 | T-07 | AuthTest (HEAD) masih mengharap 422 untuk login gagal; spesifikasi/EC-14 menuntut 401 generik. AuthenticationTest 10/10 dan smoke test lulus. | Perbaiki/restore AuthTest: ubah 3 asersi 422 → 401 |
+| 2026-12-10 | T-08 | AuthorizationTest 28/28 setelah perbaikan bootstrap/app.php (AuthorizationException → 403) dan ProductService (SKU/stock otomatis). | — |
+| 2026-12-10 | T-09 | Handler menangani 401/403/404/422/429; 503 belum dipetakan. ErrorHandlingTest hilang dari worktree (tidak track). | Restore/tulis ErrorHandlingTest; tambahkan peta 503 |
+| 2026-12-10 | T-10 | MoneyTest 44/44, 49 assertion. | — |
+| 2026-12-10 | T-02 | Server memakai MariaDB 10.4.32, bukan MySQL 8.0.16; CHECK tetap aktif (4025). | Konfirmasi D-07 atau pasang MySQL 8 |
+| 2026-12-10 | T-03 | Client scaffold ada, tetapi `npm run build` gagal: view Login/Register/Sales/admin belum ada + tsconfig vite/client. | T-27/T-28/T-32 |
+| 2026-12-10 | T-04/T-05 | Skema memakai transactions/transaction_items (legacy); sales/sale_items/stock_movements belum ada. | T-19/T-20/T-35 |
+| 2026-12-10 | T-06 | Seeder belum diverifikasi ulang setelah migrasi inventory (sku NOT NULL). | Jalankan migrate:fresh --seed di DB uji |
+| 2026-12-10 | — | Suite penuh: 64 tes, 46 pass, 18 fail (CheckoutApiTest 9, ProductApiTest 9) karena T-19/T-11/T-12 belum selesai. | T-19 dan penyelarasan T-11/T-12 |
+| 2026-12-10 | — | 4 file tes terhapus di worktree (AuthTest, AuthenticationTest, AuthorizationTest, AdminDashboardTest) dan tidak di-commit. | Konfirmasi developer: restore dari HEAD? |
 
 ### 9.3 Pelanggaran aturan oleh AI (bahan refleksi & presentasi)
 

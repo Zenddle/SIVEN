@@ -14,19 +14,32 @@ class EnsureRole
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next, UserRole ...$roles): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
+        $roles = array_map(
+            fn (string $role): UserRole => UserRole::from($role),
+            $roles,
+        );
+
         $user = $request->user();
 
         if ($user === null) {
             return response()->json([
-                'message' => 'Unauthenticated.',
+                'error' => [
+                    'code' => 'UNAUTHENTICATED',
+                    'message' => 'Autentikasi diperlukan.',
+                    'request_id' => $request->attributes->get('request_id'),
+                ],
             ], 401);
         }
 
         if (! in_array($user->role, $roles, true)) {
             return response()->json([
-                'message' => 'Anda tidak memiliki izin untuk mengakses resource ini.',
+                'error' => [
+                    'code' => 'FORBIDDEN',
+                    'message' => 'Anda tidak memiliki izin untuk mengakses resource ini.',
+                    'request_id' => $request->attributes->get('request_id'),
+                ],
             ], 403);
         }
 

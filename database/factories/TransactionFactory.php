@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\TransactionStatus;
 use App\Models\Transaction;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -21,6 +22,7 @@ class TransactionFactory extends Factory
         return [
             'total_amount' => fake()->randomFloat(2, 1000, 1000000),
             'status' => TransactionStatus::Success,
+            'user_id' => User::factory(),
         ];
     }
 }

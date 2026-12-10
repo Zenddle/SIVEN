@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\ProductInUseException;
 use App\Models\Product;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
@@ -11,6 +12,40 @@ use Throwable;
 
 class ProductService
 {
+    /**
+     * Search products with filters and pagination.
+     *
+     * @param  array{search?: string, only_active?: bool, low_stock?: bool, per_page?: int}  $filters
+     * @return LengthAwarePaginator<int, Product>
+     */
+    public function searchProducts(array $filters = [])
+    {
+        $query = Product::query();
+
+        // Only active products filter
+        if ($filters['only_active'] ?? false) {
+            $query->active();
+        }
+
+        // Search by name or SKU prefix
+        if (! empty($filters['search'])) {
+            $query->search($filters['search']);
+        }
+
+        // Low stock filter
+        if ($filters['low_stock'] ?? false) {
+            $query->lowStock(10);
+        }
+
+        // Order by name
+        $query->orderBy('name');
+
+        // Paginate (max 100)
+        $perPage = min($filters['per_page'] ?? 20, 100);
+
+        return $query->paginate($perPage);
+    }
+
     /**
      * Retrieve every product in a deterministic order.
      *
@@ -33,17 +68,46 @@ class ProductService
     /**
      * Create a new product.
      *
-     * @param  array{name: string, price: numeric-string|float|int, stock: int}  $attributes
+     * @param  array{name: string, price: numeric-string|float|int, sku?: string|null, stock?: int|null, initial_stock?: int|null}  $attributes
      */
     public function createProduct(array $attributes): Product
     {
         try {
-            return Product::query()->create($attributes);
+            $stock = (int) ($attributes['stock'] ?? $attributes['initial_stock'] ?? 0);
+            $sku = isset($attributes['sku']) && $attributes['sku'] !== ''
+                ? $attributes['sku']
+                : $this->nextSku();
+
+            $product = Product::query()->create([
+                'sku' => $sku,
+                'name' => $attributes['name'],
+                'price' => $attributes['price'],
+                'is_active' => $attributes['is_active'] ?? true,
+            ]);
+
+            $product->forceFill(['stock' => $stock])->save();
+
+            return $product;
         } catch (Throwable $exception) {
             Log::error('Failed to create product.', ['exception' => $exception]);
 
             throw $exception;
         }
+    }
+
+    /**
+     * Generate a unique SKU in the SKU-000001 format.
+     */
+    private function nextSku(): string
+    {
+        $next = (int) Product::max('id');
+
+        do {
+            $next++;
+            $sku = 'SKU-'.str_pad((string) $next, 6, '0', STR_PAD_LEFT);
+        } while (Product::where('sku', $sku)->exists());
+
+        return $sku;
     }
 
     /**

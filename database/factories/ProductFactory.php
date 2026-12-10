@@ -18,9 +18,11 @@ class ProductFactory extends Factory
     public function definition(): array
     {
         return [
+            'sku' => fake()->unique()->bothify('SKU-####??'),
             'name' => fake()->unique()->words(3, true),
-            'price' => fake()->randomFloat(2, 1000, 100000),
-            'stock' => fake()->numberBetween(0, 100),
+            'price' => fake()->numerify('####.##'),
+            'stock' => fake()->numberBetween(0, 500),
+            'is_active' => fake()->boolean(80),
         ];
     }
 }

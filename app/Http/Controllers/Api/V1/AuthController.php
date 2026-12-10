@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -18,20 +17,21 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request): JsonResponse
     {
-        $this->ensureIsNotRateLimited($request);
+        $throttleKey = $this->throttleKey($request);
 
-        if (! Auth::attempt($request->only('email', 'password'))) {
-            RateLimiter::hit($this->throttleKey($request));
-
-            throw ValidationException::withMessages([
-                'email' => 'Email atau password tidak sesuai.',
-            ]);
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            return $this->tooManyRequests();
         }
 
-        RateLimiter::clear($this->throttleKey($request));
+        if (! Auth::attempt($request->only('email', 'password'))) {
+            RateLimiter::hit($throttleKey);
 
-        $user = $request->user();
+            return $this->unauthenticated();
+        }
 
+        RateLimiter::clear($throttleKey);
+
+        $user = Auth::user();
         $token = $user->createToken($request->ip());
 
         return response()->json([
@@ -43,6 +43,36 @@ class AuthController extends Controller
                 'role' => $user->role,
             ],
         ]);
+    }
+
+    /**
+     * Build the generic 401 response for invalid credentials.
+     */
+    private function unauthenticated(): JsonResponse
+    {
+        return response()->json([
+            'error' => [
+                'code' => 'UNAUTHENTICATED',
+                'message' => 'Kredensial tidak sesuai.',
+                'request_id' => request()->attributes->get('request_id'),
+            ],
+        ], 401);
+    }
+
+    /**
+     * Build the 429 response when the login throttle is exhausted.
+     */
+    private function tooManyRequests(): JsonResponse
+    {
+        $seconds = RateLimiter::availableIn($this->throttleKey(request()));
+
+        return response()->json([
+            'error' => [
+                'code' => 'TOO_MANY_REQUESTS',
+                'message' => "Terlalu banyak percobaan login. Coba lagi dalam {$seconds} detik.",
+                'request_id' => request()->attributes->get('request_id'),
+            ],
+        ], 429);
     }
 
     /**
@@ -73,22 +103,6 @@ class AuthController extends Controller
             'name' => $request->user()->name,
             'email' => $request->user()->email,
             'role' => $request->user()->role,
-        ]);
-    }
-
-    /**
-     * Rate limiting helper.
-     */
-    protected function ensureIsNotRateLimited(Request $request): void
-    {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey($request), 5)) {
-            return;
-        }
-
-        $seconds = RateLimiter::availableIn($this->throttleKey($request));
-
-        throw ValidationException::withMessages([
-            'email' => "Terlalu banyak percobaan login. Coba lagi dalam {$seconds} detik.",
         ]);
     }
 

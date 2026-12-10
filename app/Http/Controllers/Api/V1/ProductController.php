@@ -20,10 +20,19 @@ class ProductController extends Controller
     /**
      * Display a listing of the products.
      */
-    public function index(ProductService $productService): AnonymousResourceCollection|JsonResponse
+    public function index(Request $request, ProductService $productService): AnonymousResourceCollection|JsonResponse
     {
         try {
-            return ProductResource::collection($productService->getAllProducts());
+            $filters = [
+                'search' => $request->string('search')->toString() ?: null,
+                'only_active' => $request->boolean('only_active'),
+                'low_stock' => $request->boolean('low_stock'),
+                'per_page' => $request->integer('per_page', 20),
+            ];
+
+            $products = $productService->searchProducts($filters);
+
+            return ProductResource::collection($products);
         } catch (Throwable $exception) {
             Log::error('Failed to list products.', ['exception' => $exception]);
 

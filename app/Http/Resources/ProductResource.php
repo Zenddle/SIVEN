@@ -16,9 +16,11 @@ class ProductResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'sku' => $this->sku,
             'name' => $this->name,
-            'price' => $this->price,
+            'price' => (string) $this->price,
             'stock' => $this->stock,
+            'is_active' => $this->is_active,
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
         ];
