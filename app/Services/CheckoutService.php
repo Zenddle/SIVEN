@@ -2,106 +2,118 @@
 
 namespace App\Services;
 
-use App\Enums\TransactionStatus;
-use App\Exceptions\InsufficientStockException;
+use App\Exceptions\CheckoutRejectedException;
 use App\Models\Product;
-use App\Models\Transaction;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Models\Sale;
+use App\Models\User;
+use App\Support\Money;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Throwable;
+use Illuminate\Validation\ValidationException;
 
 class CheckoutService
 {
+    public function __construct(private readonly StockService $stockService) {}
+
     /**
-     * Process a multi-item checkout as one all-or-nothing database transaction.
+     * Check out a cart atomically, decrement stock, and write the sale and
+     * its ledger movements. All failures throw before any commit.
      *
-     * @param  array<int, array{product_id: int|string, quantity: int|string}>  $items
+     * @param  array<int, array{product_id: int, quantity: int}>  $items
      *
-     * @throws InsufficientStockException
-     * @throws ModelNotFoundException
+     * @throws CheckoutRejectedException When one or more items cannot be fulfilled
      */
-    public function checkout(array $items): Transaction
+    public function checkout(array $items, User $actor, string $channel): Sale
     {
-        try {
-            return DB::transaction(function () use ($items): Transaction {
-                $quantities = $this->normalizeQuantities($items);
+        $lines = $this->normalize($items);
 
-                $products = Product::query()
-                    ->whereIn('id', array_keys($quantities))
-                    ->orderBy('id')
-                    ->lockForUpdate()
-                    ->get()
-                    ->keyBy('id');
+        return DB::transaction(function () use ($lines, $actor, $channel): Sale {
+            $products = Product::query()
+                ->whereIn('id', array_keys($lines))
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
 
-                $this->assertStockIsAvailable($quantities, $products);
+            $problems = [];
 
-                $totalCents = 0;
-                $lineItems = [];
+            foreach ($lines as $productId => $quantity) {
+                $product = $products->get($productId);
 
-                foreach ($quantities as $productId => $quantity) {
-                    $product = $products->get($productId);
+                if ($product === null) {
+                    $problems[] = $this->problem($productId, '', $quantity, 0, 'PRODUCT_NOT_FOUND');
 
-                    $affectedRows = Product::query()
-                        ->whereKey($productId)
-                        ->where('stock', '>=', $quantity)
-                        ->decrement('stock', $quantity);
-
-                    if ($affectedRows !== 1) {
-                        throw new InsufficientStockException(
-                            productId: $product->id,
-                            productName: $product->name,
-                            requestedQuantity: $quantity,
-                            availableStock: (int) $product->stock,
-                        );
-                    }
-
-                    $subtotalCents = $this->priceToCents($product->price) * $quantity;
-                    $totalCents += $subtotalCents;
-
-                    $lineItems[] = [
-                        'product_id' => $product->id,
-                        'quantity' => $quantity,
-                        'subtotal' => $this->centsToAmount($subtotalCents),
-                    ];
+                    continue;
                 }
 
-                $transaction = Transaction::query()->create([
-                    'total_amount' => $this->centsToAmount($totalCents),
-                    'status' => TransactionStatus::Success,
-                ]);
+                if (! $product->is_active) {
+                    $problems[] = $this->problem($productId, $product->name, $quantity, (int) $product->stock, 'PRODUCT_INACTIVE');
 
-                $transaction->items()->createMany($lineItems);
+                    continue;
+                }
 
-                return $transaction->load('items.product');
-            }, attempts: 3);
-        } catch (InsufficientStockException|ModelNotFoundException $exception) {
-            $this->recordAuditTransaction(TransactionStatus::RolledBack);
+                if ((int) $product->stock < $quantity) {
+                    $problems[] = $this->problem($productId, $product->name, $quantity, (int) $product->stock, 'INSUFFICIENT_STOCK');
+                }
+            }
 
-            throw $exception;
-        } catch (Throwable $exception) {
-            Log::error('Checkout failed; every stock mutation was rolled back.', [
-                'items' => $items,
-                'exception' => $exception,
+            if ($problems !== []) {
+                throw new CheckoutRejectedException($problems);
+            }
+
+            $total = '0.00';
+
+            foreach ($lines as $productId => $quantity) {
+                $product = $products->get($productId);
+                $total = Money::add($total, Money::mul($product->price, (string) $quantity));
+            }
+
+            $sale = Sale::create([
+                'user_id' => $actor->id,
+                'channel' => $channel,
+                'total_amount' => $total,
+                'invoice_no' => null,
             ]);
 
-            $this->recordAuditTransaction(TransactionStatus::Failed);
+            $sale->invoice_no = 'INV-'.now()->format('Ymd').'-'.str_pad((string) $sale->id, 6, '0', STR_PAD_LEFT);
+            $sale->save();
 
-            throw $exception;
-        }
+            foreach ($lines as $productId => $quantity) {
+                $product = $products->get($productId);
+
+                $affected = Product::query()
+                    ->whereKey($productId)
+                    ->where('stock', '>=', $quantity)
+                    ->decrement('stock', $quantity);
+
+                if ($affected !== 1) {
+                    throw new CheckoutRejectedException([
+                        $this->problem($productId, $product->name, $quantity, (int) $product->stock, 'INSUFFICIENT_STOCK'),
+                    ]);
+                }
+
+                $stockAfter = (int) $product->stock - $quantity;
+
+                $sale->items()->create([
+                    'product_id' => $productId,
+                    'quantity' => $quantity,
+                    'unit_price' => $product->price,
+                    'subtotal' => Money::mul($product->price, (string) $quantity),
+                ]);
+
+                $this->stockService->recordSaleMovement($product, $quantity, $stockAfter, $sale->id, $actor);
+            }
+
+            return $sale->load('items.product');
+        }, config('koperasi.deadlock_retries', 3));
     }
 
     /**
-     * Merge duplicate product lines and sort them by product id.
-     *
-     * Sorting keeps the lock acquisition order consistent across concurrent
-     * checkouts, which prevents deadlocks on databases with row-level locks.
+     * Merge duplicate lines and lock/update in product-id order.
      *
      * @param  array<int, array{product_id: int|string, quantity: int|string}>  $items
      * @return array<int, int>
      */
-    private function normalizeQuantities(array $items): array
+    private function normalize(array $items): array
     {
         $quantities = [];
 
@@ -114,74 +126,32 @@ class CheckoutService
 
         ksort($quantities);
 
+        if ($quantities === []) {
+            throw ValidationException::withMessages(['items' => 'Keranjang tidak boleh kosong.']);
+        }
+
+        foreach ($quantities as $quantity) {
+            if ($quantity > (int) config('koperasi.max_qty_per_line')) {
+                throw ValidationException::withMessages([
+                    'items' => 'Total kuantitas per produk melebihi batas.',
+                ]);
+            }
+        }
+
         return $quantities;
     }
 
     /**
-     * Validate every requested line before mutating any stock.
-     *
-     * @param  array<int, int>  $quantities
-     * @param  Collection<int, Product>  $products
-     *
-     * @throws ModelNotFoundException
-     * @throws InsufficientStockException
+     * @return array{product_id: int, name: string, reason: string, requested: int, available: int}
      */
-    private function assertStockIsAvailable(array $quantities, Collection $products): void
+    private function problem(int $productId, string $name, int $requested, int $available, string $reason): array
     {
-        foreach ($quantities as $productId => $quantity) {
-            $product = $products->get($productId);
-
-            if ($product === null) {
-                throw (new ModelNotFoundException)->setModel(Product::class, [$productId]);
-            }
-
-            if ($product->stock < $quantity) {
-                throw new InsufficientStockException(
-                    productId: $product->id,
-                    productName: $product->name,
-                    requestedQuantity: $quantity,
-                    availableStock: (int) $product->stock,
-                );
-            }
-        }
-    }
-
-    /**
-     * Persist a header-only audit row after a checkout has been rolled back.
-     *
-     * No items or stock mutations are stored; the row exists only so the
-     * dashboard can surface all-or-nothing outcomes.
-     */
-    private function recordAuditTransaction(TransactionStatus $status): void
-    {
-        try {
-            Transaction::query()->create([
-                'total_amount' => '0.00',
-                'status' => $status,
-            ]);
-        } catch (Throwable $exception) {
-            Log::error('Failed to persist a checkout audit transaction.', [
-                'status' => $status->value,
-                'exception' => $exception,
-            ]);
-        }
-    }
-
-    /**
-     * Convert a decimal price string into integer cents.
-     */
-    private function priceToCents(string $price): int
-    {
-        [$whole, $fraction] = array_pad(explode('.', $price, 2), 2, '0');
-
-        return ((int) $whole * 100) + (int) str_pad(substr($fraction, 0, 2), 2, '0');
-    }
-
-    /**
-     * Convert integer cents back into a two-decimal amount string.
-     */
-    private function centsToAmount(int $cents): string
-    {
-        return intdiv($cents, 100).'.'.str_pad((string) ($cents % 100), 2, '0', STR_PAD_LEFT);
+        return [
+            'product_id' => $productId,
+            'name' => $name,
+            'reason' => $reason,
+            'requested' => $requested,
+            'available' => $available,
+        ];
     }
 }

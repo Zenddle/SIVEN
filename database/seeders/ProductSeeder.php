@@ -2,7 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\Product;
+use App\Models\User;
+use App\Services\StockService;
 use Illuminate\Database\Seeder;
 
 class ProductSeeder extends Seeder
@@ -25,11 +28,36 @@ class ProductSeeder extends Seeder
             ['name' => 'Masker Medis 3 Ply', 'price' => 1500, 'stock' => 300],
         ];
 
-        foreach ($products as $product) {
-            Product::query()->updateOrCreate(
+        $admin = User::query()
+            ->where('role', UserRole::Admin)
+            ->first()
+            ?? User::factory()->admin()->create();
+
+        foreach (array_values($products) as $index => $product) {
+            $sku = 'SKU-'.str_pad((string) ($index + 1), 3, '0', STR_PAD_LEFT);
+
+            $model = Product::query()->firstOrCreate(
                 ['name' => $product['name']],
-                ['price' => $product['price'], 'stock' => $product['stock']],
+                [
+                    'sku' => $sku,
+                    'price' => $product['price'],
+                    'is_active' => true,
+                ],
             );
+
+            $model->fill([
+                'price' => $product['price'],
+                'is_active' => true,
+            ])->save();
+
+            if (! $model->stockMovements()->exists()) {
+                app(StockService::class)->recordInitial(
+                    $model,
+                    $product['stock'],
+                    $admin,
+                    'Stok awal seeder',
+                );
+            }
         }
     }
 }

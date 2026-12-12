@@ -5,7 +5,7 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-class TransactionItemResource extends JsonResource
+class SaleItemResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -17,9 +17,10 @@ class TransactionItemResource extends JsonResource
         return [
             'id' => $this->id,
             'product_id' => $this->product_id,
+            'product' => $this->whenLoaded('product', fn () => ProductResource::make($this->product)),
             'quantity' => $this->quantity,
-            'subtotal' => $this->subtotal,
-            'product' => new ProductResource($this->whenLoaded('product')),
+            'unit_price' => (string) $this->unit_price,
+            'subtotal' => (string) $this->subtotal,
         ];
     }
 }

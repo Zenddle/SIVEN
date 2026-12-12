@@ -20,10 +20,9 @@ class SaleFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'total_amount' => $this->faker->numberBetween(10000, 500000),
+            'total_amount' => fake()->randomFloat(2, 10000, 500000),
             'channel' => $this->faker->randomElement(['pos', 'online']),
             'invoice_no' => 'INV-'.strtoupper($this->faker->unique()->bothify('########')),
-            'status' => 'success',
         ];
     }
 }

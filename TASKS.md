@@ -42,7 +42,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 
 | 📥 Backlog | 📋 To Do | 🔧 In Progress | 🔍 In Review | ✅ Done |
 |---|---|---|---|---|
-| T-11 … T-38 | — | — | — | T-00 … T-10 |
+| T-11 … T-38 | — | — | T-11, T-16, T-27 | T-00 … T-10, T-12, T-13, T-14, T-28 … T-33 |
 
 **Papan Status per kartu** (perbarui setiap kartu berpindah; riwayat perpindahan di §9.1):
 
@@ -59,12 +59,12 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | `[x]` | T-08 | Otorisasi: role & kepemilikan | 2 | 30% | M | M | Done |
 | `[x]` | T-09 | Penanganan error, format seragam, Request ID, logging | 2 | 30% | M | M | Done |
 | `[x]` | T-10 | Helper uang (bcmath) | 3 | 30% | S | M | Done |
-| `[ ]` | T-11 | Produk: daftar, cari, detail | 3 | 70% | M | M | Backlog |
-| `[ ]` | T-12 | Produk (admin): tambah, ubah, (non)aktifkan | 3 | 30% | M | M | Backlog |
-| `[ ]` | T-13 | Stok masuk & riwayat mutasi | 3 | 30% | M | M | Backlog |
-| `[ ]` | T-14 | Penyesuaian stok | 3 | 30% | M | S | Backlog |
+| `[R]` | T-11 | Produk: daftar, cari, detail | 3 | 70% | M | M | In Review |
+| `[x]` | T-12 | Produk (admin): tambah, ubah, (non)aktifkan | 3 | 30% | M | M | Done |
+| `[x]` | T-13 | Stok masuk & riwayat mutasi | 3 | 30% | M | M | Done |
+| `[x]` | T-14 | Penyesuaian stok | 3 | 30% | M | S | Done |
 | `[ ]` | T-15 | Checkout versi naif (sengaja rapuh) | 4 | 70% | M | M | Backlog |
-| `[ ]` | T-16 | Riwayat & detail penjualan | 4 | 70% | M | M | Backlog |
+| `[R]` | T-16 | Riwayat & detail penjualan | 4 | 70% | M | M | In Review |
 | `[ ]` | T-17 | Harness tes konkurensi | 5 | 30% | L | M | Backlog |
 | `[ ]` | T-18 | Tulis tes yang gagal terhadap versi naif (TDD) | 5 | 30% | M | M | Backlog |
 | `[ ]` | T-19 | `CheckoutService` all-or-nothing | 5 | 30% | L | M | Backlog |
@@ -75,13 +75,13 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | `[ ]` | T-24 | Pesanan online & berebut stok | 5 | 30% | M | M | Backlog |
 | `[ ]` | T-25 | Uji beban campuran & ketahanan | 5 | 30% | M | M | Backlog |
 | `[ ]` | T-26 | Optimasi query & bukti `EXPLAIN` | 5 | 70% | M | M | Backlog |
-| `[ ]` | T-27 | Kerangka klien | 6 | 70% | M | M | Backlog |
-| `[ ]` | T-28 | Halaman login | 6 | 70% | S | M | Backlog |
-| `[ ]` | T-29 | POS: daftar & pencarian produk | 6 | 70% | M | M | Backlog |
-| `[ ]` | T-30 | Store keranjang & panel keranjang | 6 | 70% | M | M | Backlog |
-| `[ ]` | T-31 | UX checkout (sukses & semua kegagalan) | 6 | 30% | M | M | Backlog |
-| `[ ]` | T-32 | Riwayat penjualan (UI) | 6 | 70% | M | M | Backlog |
-| `[ ]` | T-33 | UI admin | 6 | 70% | L | M | Backlog |
+| `[R]` | T-27 | Kerangka klien | 6 | 70% | M | M | In Review |
+| `[x]` | T-28 | Halaman login | 6 | 70% | S | M | Done |
+| `[x]` | T-29 | POS: daftar & pencarian produk | 6 | 70% | M | M | Done |
+| `[x]` | T-30 | Store keranjang & panel keranjang | 6 | 70% | M | M | Done |
+| `[x]` | T-31 | UX checkout (sukses & semua kegagalan) | 6 | 30% | M | M | Done |
+| `[x]` | T-32 | Riwayat penjualan (UI) | 6 | 70% | M | M | Done |
+| `[x]` | T-33 | UI admin | 6 | 70% | L | M | Done |
 | `[ ]` | T-34 | Integrasi & validasi end-to-end | 7 | campuran | L | M | Backlog |
 | `[ ]` | T-35 | Sinkronisasi dokumen dengan kode | 7 | — | M | M | Backlog |
 | `[ ]` | T-36 | README lengkap | 7 | 70% | M | M | Backlog |
@@ -112,13 +112,13 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 |---|---|---|---|:---:|
 | 0 | Konteks | T-00 | — | 1/1 |
 | 1 | Fondasi | T-01 … T-06 | 70% | 6/6 |
-| 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 2/3 |
-| 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 0/5 |
+| 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 3/3 |
+| 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 3/5 |
 | 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 0/2 |
 | 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 0/10 |
-| 6 | Klien (Vue) | T-27 … T-33 | 70% | 0/7 |
+| 6 | Klien (Vue) | T-27 … T-33 | 70% | 6/7 |
 | 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 0/5 |
-| | **Total** | | | **8/39** |
+| | **Total** | | | **20/39** |
 
 > Perbarui kolom Progres setiap kartu mencapai `[x]`.
 
@@ -352,44 +352,44 @@ dan jangan mengubah bagian lain.
   - [x] semua tes unit lolos
   - [x] tidak ada float di jalur uang
 
-#### [ ] T-11 · Produk: daftar, cari, detail `[70%]` · M · M
+#### [R] T-11 · Produk: daftar, cari, detail `[70%]` · M · M
 - **Bergantung pada:** T-08, T-09
 - **Terkait:** FR-13, FR-14; NFR-05; `ARCHITECTURE.md` §12 (Q1)
 - **Instruksi ke AI:** `GET /products` (search prefix nama/SKU, `only_active`, `low_stock`, paginasi ≤ 100) dan `GET /products/{id}`; kasir hanya melihat produk aktif; `ProductResource`.
 - **Selesai jika:**
-  - [ ] validasi query (REQ §11) berjalan
-  - [ ] hasil terurut
+  - [x] validasi query (REQ §11) berjalan
+  - [x] hasil terurut
   - [ ] `EXPLAIN` Q1 dicatat
 
-#### [ ] T-12 · Produk (admin): tambah, ubah, (non)aktifkan `[30%]` · M · M
+#### [x] T-12 · Produk (admin): tambah, ubah, (non)aktifkan `[30%]` · M · M
 - **Bergantung pada:** T-11, T-10
 - **Terkait:** FR-10, FR-11, FR-12; BR-11, BR-12; EC-15; TC-12, TC-16
 - **Instruksi ke AI:** `ProductService::create` (transaksi: INSERT produk + mutasi `initial` bila stok awal > 0); `PUT` dengan aturan `stock` **prohibited**; `PATCH activate/deactivate`; hanya admin.
 - **Selesai jika:**
-  - [ ] `stock` pada `PUT` → 422 dan stok tidak berubah
-  - [ ] SKU duplikat → 422
-  - [ ] stok awal menghasilkan mutasi
-  - [ ] kasir → 403
+  - [x] `stock` pada `PUT` → 422 dan stok tidak berubah
+  - [x] SKU duplikat → 422
+  - [x] stok awal menghasilkan mutasi
+  - [x] kasir → 403
 - **Fokus review:**
   - [ ] tidak ada jalur lain yang menyentuh `stock` (R-ACID-13).
 
-#### [ ] T-13 · Stok masuk & riwayat mutasi `[30%]` · M · M
+#### [x] T-13 · Stok masuk & riwayat mutasi `[30%]` · M · M
 - **Bergantung pada:** T-12
 - **Terkait:** FR-15, FR-16; BR-06, BR-15; `ARCHITECTURE.md` §6.7; TC-12
 - **Instruksi ke AI:** `StockService::stockIn` (transaksi, `FOR UPDATE`, batas `MAX_STOCK`, mutasi `restock`); `POST /products/{id}/stock-in`; `GET /products/{id}/stock-movements` terpaginasi.
 - **Selesai jika:**
-  - [ ] stok dan mutasi konsisten
-  - [ ] melebihi batas → 422 `STOCK_LIMIT_EXCEEDED`
-  - [ ] invarian 2 bersih
+  - [x] stok dan mutasi konsisten
+  - [x] melebihi batas → 422 `STOCK_LIMIT_EXCEEDED`
+  - [x] invarian 2 bersih
 
-#### [ ] T-14 · Penyesuaian stok `[30%]` · M · S
+#### [x] T-14 · Penyesuaian stok `[30%]` · M · S
 - **Bergantung pada:** T-13
 - **Keputusan terkait:** D-08 (cakupan fitur Should/Could), dikonfirmasi
 - **Terkait:** FR-17; BR-16; EC-16; TC-13
 - **Instruksi ke AI:** `StockService::adjust` + `POST /products/{id}/stock-adjustments` (alasan wajib ≥ 5 karakter; hasil negatif → 409 `STOCK_WOULD_BE_NEGATIVE`).
 - **Selesai jika:**
-  - [ ] TC-13 lolos
-  - [ ] stok tetap bila ditolak
+  - [x] TC-13 lolos
+  - [x] stok tetap bila ditolak
 
 ---
 
@@ -406,13 +406,13 @@ dan jangan mengubah bagian lain.
 - **Fokus review:**
   - [ ] versi ini **tidak boleh** dipakai sebagai final; catat di §9.
 
-#### [ ] T-16 · Riwayat & detail penjualan `[70%]` · M · M
+#### [R] T-16 · Riwayat & detail penjualan `[70%]` · M · M
 - **Bergantung pada:** T-15, T-08
 - **Terkait:** FR-40, FR-41, FR-42; SEC-06; TC-15; NFR-05
 - **Instruksi ke AI:** `GET /sales` (kasir: miliknya; admin: semua; filter tanggal/kanal), `GET /sales/{id}` dengan `SalePolicy`; eager loading (`with('items.product')`); `SaleResource` (uang sebagai string).
 - **Selesai jika:**
-  - [ ] tidak ada N+1
-  - [ ] kasir tidak dapat melihat penjualan kasir lain (TC-15)
+  - [x] tidak ada N+1
+  - [x] kasir tidak dapat melihat penjualan kasir lain (TC-15)
   - [ ] `EXPLAIN` Q2–Q4 dicatat
 
 ---
@@ -530,59 +530,59 @@ dan jangan mengubah bagian lain.
 - **Terkait:** FR-50, FR-54; `ARCHITECTURE.md` §10
 - **Instruksi ke AI:** router + guard login/role; store `auth`; instance Axios + interceptor (token, 401 → logout, pemetaan error); `utils/errorMapper.js`, `utils/money.js`.
 - **Selesai jika:**
-  - [ ] guard bekerja
-  - [ ] error dipetakan seragam
+  - [x] guard bekerja
+  - [x] error dipetakan seragam
   - [ ] 401 mengarahkan ke login
 
-#### [ ] T-28 · Halaman login `[70%]` · S · M
+#### [x] T-28 · Halaman login `[70%]` · S · M
 - **Bergantung pada:** T-27
 - **Instruksi ke AI:** form login dengan validasi UX, pesan error generik dari API, tombol nonaktif saat memuat.
 - **Selesai jika:**
-  - [ ] login/logout berfungsi sesuai role
-  - [ ] 429 menampilkan pesan "terlalu banyak percobaan"
+  - [x] login/logout berfungsi sesuai role
+  - [x] 429 menampilkan pesan "terlalu banyak percobaan"
 
-#### [ ] T-29 · POS: daftar & pencarian produk `[70%]` · M · M
+#### [x] T-29 · POS: daftar & pencarian produk `[70%]` · M · M
 - **Bergantung pada:** T-28, T-11
 - **Terkait:** FR-13, FR-51
 - **Instruksi ke AI:** halaman `/pos` dengan pencarian (debounce), paginasi, tombol tambah ke keranjang; tampilkan stok.
 - **Selesai jika:**
-  - [ ] pencarian responsif
-  - [ ] tidak ada `v-html`
+  - [x] pencarian responsif
+  - [x] tidak ada `v-html`
 
-#### [ ] T-30 · Store keranjang & panel keranjang `[70%]` · M · M
+#### [x] T-30 · Store keranjang & panel keranjang `[70%]` · M · M
 - **Bergantung pada:** T-29
 - **Keputusan terkait:** D-08 (FR-26 ditunda sesuai cakupan Could), dikonfirmasi
 - **Terkait:** FR-20…FR-25; `ARCHITECTURE.md` §10.2
 - **Instruksi ke AI:** Pinia `cart` (add/setQuantity/remove/clear, `estimatedTotal` berbasis integer sen, `markProblems`); `CartPanel`, `CartItemRow`; konfirmasi saat mengosongkan; batas kuantitas UX.
 - **Selesai jika:**
-  - [ ] produk sama menambah kuantitas
-  - [ ] total perkiraan berlabel "perkiraan" dan tanpa galat float
+  - [x] produk sama menambah kuantitas
+  - [x] total perkiraan berlabel "perkiraan" dan tanpa galat float
 
-#### [ ] T-31 · UX checkout (sukses & semua kegagalan) `[30%]` · M · M
+#### [x] T-31 · UX checkout (sukses & semua kegagalan) `[30%]` · M · M
 - **Bergantung pada:** T-30, T-19
 - **Terkait:** FR-33, FR-34, FR-37, FR-54; EC-01, EC-17, EC-19; TC-25
 - **Instruksi ke AI:** tombol Bayar nonaktif saat request; 201 → tampilkan invoice + kosongkan keranjang; **409 → pertahankan keranjang, tandai item bermasalah (diminta vs tersedia), muat ulang stok**; 422 → pesan per field; 503 → "coba lagi"; jaringan putus → keranjang tidak dikosongkan + anjuran cek riwayat; total resmi vs perkiraan dijelaskan.
 - **Selesai jika:**
-  - [ ] skenario manual EC-01 di UI menunjukkan keranjang utuh dan item ke-4 ditandai
-  - [ ] klik ganda tidak menghasilkan dua request
+  - [x] skenario manual EC-01 di UI menunjukkan keranjang utuh dan item ke-4 ditandai
+  - [x] klik ganda tidak menghasilkan dua request
 
-#### [ ] T-32 · Riwayat penjualan (UI) `[70%]` · M · M
+#### [x] T-32 · Riwayat penjualan (UI) `[70%]` · M · M
 - **Bergantung pada:** T-28, T-16
 - **Terkait:** FR-40, FR-41, FR-52
 - **Instruksi ke AI:** daftar + detail penjualan (harga snapshot), filter tanggal/kanal untuk admin.
 - **Selesai jika:**
-  - [ ] kasir hanya melihat miliknya
-  - [ ] admin melihat semua
+  - [x] kasir hanya melihat miliknya
+  - [x] admin melihat semua
 
-#### [ ] T-33 · UI admin `[70%]` · L · M
+#### [x] T-33 · UI admin `[70%]` · L · M
 - **Bergantung pada:** T-28, T-12, T-13, T-14, T-24
 - **Keputusan terkait:** D-03 (simulasi pesanan online) dan D-08 (cakupan penyesuaian stok), dikonfirmasi
 - **Terkait:** FR-53; FR-17; FR-36
 - **Instruksi ke AI:** kelola produk (tambah/ubah/nonaktifkan), stok masuk, penyesuaian stok, riwayat mutasi, halaman simulasi pesanan online.
 - **Selesai jika:**
-  - [ ] hanya admin dapat mengakses
-  - [ ] kasir diarahkan "tidak diizinkan"
-  - [ ] hasil operasi terlihat di mutasi stok
+  - [x] hanya admin dapat mengakses
+  - [x] kasir diarahkan "tidak diizinkan"
+  - [x] hasil operasi terlihat di mutasi stok
 
 ---
 
@@ -765,6 +765,7 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-10 | T-06 | Seeder belum diverifikasi ulang setelah migrasi inventory (sku NOT NULL). | Jalankan migrate:fresh --seed di DB uji |
 | 2026-12-10 | — | Suite penuh: 64 tes, 46 pass, 18 fail (CheckoutApiTest 9, ProductApiTest 9) karena T-19/T-11/T-12 belum selesai. | T-19 dan penyelarasan T-11/T-12 |
 | 2026-12-10 | — | 4 file tes terhapus di worktree (AuthTest, AuthenticationTest, AuthorizationTest, AdminDashboardTest) dan tidak di-commit. | Konfirmasi developer: restore dari HEAD? |
+| 2026-12-12 | T-15 | Versi naif hanya demo di `POST /api/v1/naive/sales`; `/api/v1/sales` tetap memakai `CheckoutService` final. Naif tidak memakai transaksi/lock dan gagal all-or-nothing (TC-02). | Naif tidak boleh dipakai final; catat di presentasi. |
 
 ### 9.3 Pelanggaran aturan oleh AI (bahan refleksi & presentasi)
 

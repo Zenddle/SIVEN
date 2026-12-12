@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
-use App\Http\Resources\TransactionResource;
+use App\Http\Resources\SaleResource;
 use App\Services\DashboardService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
@@ -38,7 +38,7 @@ class DashboardController extends Controller
             return response()->json([
                 'stats' => $dashboardData['stats'],
                 'products' => ProductResource::collection($dashboardData['products'])->resolve(),
-                'transactions' => TransactionResource::collection($dashboardData['transactions'])->resolve(),
+                'transactions' => SaleResource::collection($dashboardData['transactions'])->resolve(),
             ]);
         } catch (Throwable $exception) {
             Log::error('Failed to load the admin dashboard data.', ['exception' => $exception]);

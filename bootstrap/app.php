@@ -1,11 +1,15 @@
 <?php
 
+use App\Exceptions\CheckoutRejectedException;
+use App\Exceptions\ProductInUseException;
+use App\Exceptions\StockWouldBeNegativeException;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsCashier;
 use App\Http\Middleware\RequestId;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,6 +17,7 @@ use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -46,6 +51,38 @@ return Application::configure(basePath: dirname(__DIR__))
             $message = 'Terjadi kesalahan pada server.';
             $details = null;
 
+            if (
+                $e instanceof CheckoutRejectedException
+                || $e instanceof StockWouldBeNegativeException
+                || $e instanceof ProductInUseException
+            ) {
+                return $e->render($request);
+            }
+
+            if ($e instanceof QueryException) {
+                $driverCode = (int) ($e->errorInfo[1] ?? 0);
+
+                if (in_array($driverCode, [1205, 1213], true)) {
+                    return response()->json([
+                        'error' => [
+                            'code' => 'TRY_AGAIN',
+                            'message' => 'Koneksi sibuk, coba lagi.',
+                            'request_id' => $requestId,
+                        ],
+                    ], 503);
+                }
+
+                if ($driverCode === 3819) {
+                    return response()->json([
+                        'error' => [
+                            'code' => 'CHECKOUT_REJECTED',
+                            'message' => 'Permintaan melanggar aturan database.',
+                            'request_id' => $requestId,
+                        ],
+                    ], 409);
+                }
+            }
+
             if ($e instanceof ValidationException) {
                 $status = 422;
                 $code = 'VALIDATION_ERROR';
@@ -63,6 +100,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 $status = 404;
                 $code = 'NOT_FOUND';
                 $message = 'Resource tidak ditemukan.';
+            } elseif ($e instanceof MethodNotAllowedHttpException) {
+                $status = 405;
+                $code = 'METHOD_NOT_ALLOWED';
+                $message = 'Metode tidak diizinkan untuk endpoint ini.';
             } elseif ($e instanceof ThrottleRequestsException) {
                 $status = 429;
                 $code = 'TOO_MANY_REQUESTS';

@@ -3,58 +3,88 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CheckoutRequest;
+use App\Http\Resources\SaleResource;
 use App\Models\Sale;
+use App\Services\CheckoutService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class SaleController extends Controller
 {
-    /**
-     * List sales (filtered by role).
-     */
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): AnonymousResourceCollection
     {
-        $query = Sale::query();
+        $validated = $request->validate([
+            'date_from' => ['nullable', 'date_format:Y-m-d'],
+            'date_to' => ['nullable', 'date_format:Y-m-d'],
+            'channel' => ['nullable', Rule::in(['pos', 'online'])],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:'.config('koperasi.max_page_size')],
+        ]);
 
-        // Kasir hanya melihat penjualannya sendiri
+        if (
+            isset($validated['date_from'], $validated['date_to'])
+            && $validated['date_from'] > $validated['date_to']
+        ) {
+            throw ValidationException::withMessages([
+                'date_to' => 'Tanggal akhir tidak boleh sebelum tanggal awal.',
+            ]);
+        }
+
+        $query = Sale::query()->with('items.product');
+
         if ($request->user()->isCashier()) {
             $query->where('user_id', $request->user()->id);
         }
 
-        $sales = $query->latest()->paginate(20);
+        if (isset($validated['date_from'])) {
+            $query->whereDate('created_at', '>=', $validated['date_from']);
+        }
 
-        return response()->json($sales);
+        if (isset($validated['date_to'])) {
+            $query->whereDate('created_at', '<=', $validated['date_to']);
+        }
+
+        if (isset($validated['channel'])) {
+            $query->where('channel', $validated['channel']);
+        }
+
+        $sales = $query
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate((int) ($validated['per_page'] ?? 20));
+
+        return SaleResource::collection($sales);
     }
 
-    /**
-     * Show single sale (with policy check).
-     */
-    public function show(Sale $sale): JsonResponse
+    public function show(Sale $sale): SaleResource
     {
         $this->authorize('view', $sale);
 
-        return response()->json($sale);
+        return new SaleResource($sale->load('items.product'));
     }
 
-    /**
-     * Store POS sale (channel=pos).
-     */
-    public function store(Request $request): JsonResponse
+    public function store(CheckoutRequest $request, CheckoutService $checkoutService): JsonResponse
     {
-        // Placeholder untuk T-19
-        return response()->json([
-            'message' => 'Checkout endpoint belum diimplementasi (T-19).',
-        ], 501);
+        $sale = $checkoutService->checkout(
+            $request->validated()['items'],
+            $request->user(),
+            'pos',
+        );
+
+        return (new SaleResource($sale))->response()->setStatusCode(201);
     }
 
-    /**
-     * Store online order (channel=online, admin only).
-     */
-    public function storeOnline(Request $request): JsonResponse
+    public function storeOnline(CheckoutRequest $request, CheckoutService $checkoutService): JsonResponse
     {
-        // Placeholder untuk T-24
-        return response()->json([
-            'message' => 'Online order endpoint belum diimplementasi (T-24).',
-        ], 501);
+        $sale = $checkoutService->checkout(
+            $request->validated()['items'],
+            $request->user(),
+            'online',
+        );
+
+        return (new SaleResource($sale))->response()->setStatusCode(201);
     }
 }

@@ -9,13 +9,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['total_amount', 'status', 'channel', 'invoice_no'])]
+#[Fillable(['invoice_no', 'user_id', 'channel', 'total_amount'])]
 class Sale extends Model
 {
     /** @use HasFactory<SaleFactory> */
     use HasFactory;
 
-    protected $table = 'transactions';
+    protected $table = 'sales';
 
     protected function casts(): array
     {
@@ -33,6 +33,6 @@ class Sale extends Model
 
     public function items(): HasMany
     {
-        return $this->hasMany(SaleItem::class, 'transaction_id');
+        return $this->hasMany(SaleItem::class);
     }
 }

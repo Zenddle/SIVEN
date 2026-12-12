@@ -2,9 +2,8 @@
 
 namespace App\Services;
 
-use App\Enums\TransactionStatus;
 use App\Models\Product;
-use App\Models\Transaction;
+use App\Models\Sale;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -17,22 +16,18 @@ class DashboardService
      * @return array{
      *     stats: array{total_revenue: string, successful_transactions: int, low_stock_products: int},
      *     products: Collection<int, Product>,
-     *     transactions: Collection<int, Transaction>
+     *     transactions: Collection<int, Sale>
      * }
      */
     public function getDashboardData(): array
     {
         try {
-            $totalRevenue = Transaction::query()
-                ->where('status', TransactionStatus::Success)
-                ->sum('total_amount');
+            $totalRevenue = Sale::query()->sum('total_amount');
 
-            $successfulTransactions = Transaction::query()
-                ->where('status', TransactionStatus::Success)
-                ->count();
+            $successfulTransactions = Sale::query()->count();
 
             $lowStockProducts = Product::query()
-                ->where('stock', '<', 10)
+                ->where('stock', '<', (int) config('koperasi.low_stock_threshold', 10))
                 ->count();
 
             return [
@@ -45,7 +40,7 @@ class DashboardService
                     ->orderBy('name')
                     ->orderBy('id')
                     ->get(),
-                'transactions' => Transaction::query()
+                'transactions' => Sale::query()
                     ->with('items.product')
                     ->latest('id')
                     ->limit(20)

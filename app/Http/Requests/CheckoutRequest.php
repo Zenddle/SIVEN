@@ -23,9 +23,9 @@ class CheckoutRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'items' => ['required', 'array', 'min:1', 'max:100'],
-            'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
-            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'items' => ['required', 'array', 'min:1', 'max:'.config('koperasi.max_cart_lines')],
+            'items.*.product_id' => ['required', 'integer', 'min:1', 'exists:products,id'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:'.config('koperasi.max_qty_per_line')],
         ];
     }
 }

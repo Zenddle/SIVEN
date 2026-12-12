@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateProductRequest extends FormRequest
 {
@@ -23,9 +24,10 @@ class UpdateProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['sometimes', 'required', 'string', 'max:255'],
-            'price' => ['sometimes', 'required', 'numeric', 'gt:0', 'max:9999999999.99'],
-            'stock' => ['sometimes', 'required', 'integer', 'min:0', 'max:1000000'],
+            'name' => ['sometimes', 'required', 'string', 'min:2', 'max:150'],
+            'price' => ['sometimes', 'required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'min:0', 'max:'.config('koperasi.max_price')],
+            'sku' => ['sometimes', 'required', 'string', 'min:3', 'max:50', 'regex:/^[A-Za-z0-9_-]+$/', Rule::unique('products', 'sku')->ignore($this->route('product'))],
+            'stock' => ['prohibited'],
         ];
     }
 }

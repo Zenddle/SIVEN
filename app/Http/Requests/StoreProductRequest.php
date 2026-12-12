@@ -23,11 +23,11 @@ class StoreProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'price' => ['required', 'numeric', 'gt:0', 'max:9999999999.99'],
-            'sku' => ['nullable', 'string', 'max:50', 'unique:products,sku'],
-            'stock' => ['nullable', 'integer', 'min:0', 'max:1000000'],
-            'initial_stock' => ['nullable', 'integer', 'min:0', 'max:1000000'],
+            'name' => ['required', 'string', 'min:2', 'max:150'],
+            'price' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/', 'min:0', 'max:'.config('koperasi.max_price')],
+            'sku' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[A-Za-z0-9_-]+$/', 'unique:products,sku'],
+            'initial_stock' => ['nullable', 'integer', 'min:0', 'max:'.config('koperasi.max_stock')],
+            'is_active' => ['nullable', 'boolean'],
         ];
     }
 }

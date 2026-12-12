@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import api from '@/api/client'
+import { mapApiError } from '@/utils/errorMapper'
 
 export interface User {
   id: number
@@ -20,7 +21,7 @@ export const useAuthStore = defineStore('auth', {
   state: (): AuthState => ({
     user: null,
     token: localStorage.getItem('auth_token'),
-    isAuthenticated: false,
+    isAuthenticated: !!localStorage.getItem('auth_token'),
     isLoading: false,
     error: null,
   }),
@@ -35,8 +36,10 @@ export const useAuthStore = defineStore('auth', {
       this.error = null
 
       try {
-        const response = await api.post('/auth/login', { email, password })
-        const { token, user } = response.data
+        const response = await api.post('/login', { email, password })
+        const payload = response.data.data ?? response.data
+        const token = payload.token as string
+        const user = payload.user ?? payload
 
         this.token = token
         this.user = user
@@ -44,16 +47,16 @@ export const useAuthStore = defineStore('auth', {
         this.isLoading = false
 
         localStorage.setItem('auth_token', token)
-      } catch (error: any) {
+      } catch (error: unknown) {
         this.isLoading = false
-        this.error = error.response?.data?.message || 'Login gagal'
+        this.error = mapApiError(error).message
         throw error
       }
     },
 
     async logout() {
       try {
-        await api.post('/auth/logout')
+        await api.post('/logout')
       } catch {
         // Ignore error, we still want to clear local state
       }
@@ -67,7 +70,8 @@ export const useAuthStore = defineStore('auth', {
     async fetchUser() {
       try {
         const response = await api.get('/me')
-        this.user = response.data.user
+        const payload = response.data.data ?? response.data
+        this.user = (payload.user ?? payload) as User
         this.isAuthenticated = true
       } catch {
         this.logout()

@@ -14,7 +14,7 @@ class ProductInUseException extends RuntimeException
     public function __construct(public readonly int $productId)
     {
         parent::__construct(
-            'Product cannot be deleted because it is referenced by existing transactions.'
+            'Produk tidak dapat dihapus karena memiliki transaksi atau mutasi stok.'
         );
     }
 
@@ -24,8 +24,12 @@ class ProductInUseException extends RuntimeException
     public function render(Request $request): JsonResponse
     {
         return response()->json([
-            'message' => $this->getMessage(),
-            'product_id' => $this->productId,
+            'error' => [
+                'code' => 'PRODUCT_IN_USE',
+                'message' => $this->getMessage(),
+                'request_id' => $request->attributes->get('request_id'),
+                'product_id' => $this->productId,
+            ],
         ], 409);
     }
 }

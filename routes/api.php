@@ -2,6 +2,7 @@
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\NaiveCheckoutController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\SaleController;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::get('products/{product}', [ProductController::class, 'show'])->name('products.show');
 
             Route::post('sales', [SaleController::class, 'store'])->name('sales.store');
+            Route::post('naive/sales', [NaiveCheckoutController::class, 'store'])->name('naive.sales.store');
             Route::get('sales', [SaleController::class, 'index'])->name('sales.index');
             Route::get('sales/{sale}', [SaleController::class, 'show'])->name('sales.show');
         });

@@ -24,6 +24,7 @@ class RestockProductRequest extends FormRequest
     {
         return [
             'quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
+            'note' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

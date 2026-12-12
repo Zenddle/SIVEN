@@ -2,119 +2,112 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Exceptions\ProductInUseException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AdjustStockRequest;
+use App\Http\Requests\ProductIndexRequest;
+use App\Http\Requests\RestockProductRequest;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Http\Resources\ProductResource;
+use App\Http\Resources\StockMovementResource;
 use App\Models\Product;
 use App\Services\ProductService;
+use App\Services\StockService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Log;
-use Throwable;
 
 class ProductController extends Controller
 {
-    /**
-     * Display a listing of the products.
-     */
-    public function index(Request $request, ProductService $productService): AnonymousResourceCollection|JsonResponse
+    public function index(ProductIndexRequest $request, ProductService $productService): AnonymousResourceCollection
     {
-        try {
-            $filters = [
-                'search' => $request->string('search')->toString() ?: null,
-                'only_active' => $request->boolean('only_active'),
-                'low_stock' => $request->boolean('low_stock'),
-                'per_page' => $request->integer('per_page', 20),
-            ];
+        $validated = $request->validated();
 
-            $products = $productService->searchProducts($filters);
+        $filters = [
+            'search' => $validated['search'] ?? null,
+            'only_active' => $request->user()->isAdmin()
+                ? ($validated['only_active'] ?? false)
+                : true,
+            'low_stock' => $validated['low_stock'] ?? false,
+            'per_page' => $validated['per_page'] ?? 20,
+        ];
 
-            return ProductResource::collection($products);
-        } catch (Throwable $exception) {
-            Log::error('Failed to list products.', ['exception' => $exception]);
-
-            return response()->json(['message' => 'Failed to retrieve products.'], 500);
-        }
+        return ProductResource::collection($productService->searchProducts($filters));
     }
 
-    /**
-     * Store a newly created product.
-     */
     public function store(StoreProductRequest $request, ProductService $productService): JsonResponse
     {
-        try {
-            $product = $productService->createProduct($request->validated());
+        $product = $productService->createProduct($request->validated(), $request->user());
 
-            return (new ProductResource($product))
-                ->response()
-                ->setStatusCode(201);
-        } catch (Throwable $exception) {
-            Log::error('Failed to store product.', ['exception' => $exception]);
-
-            return response()->json(['message' => 'Failed to create product.'], 500);
-        }
+        return (new ProductResource($product))
+            ->response()
+            ->setStatusCode(201);
     }
 
-    /**
-     * Display the specified product.
-     */
     public function show(Product $product): ProductResource|JsonResponse
     {
-        try {
-            return new ProductResource($product);
-        } catch (Throwable $exception) {
-            Log::error('Failed to show product.', [
-                'product_id' => $product->id,
-                'exception' => $exception,
-            ]);
-
-            return response()->json(['message' => 'Failed to retrieve product.'], 500);
+        if (request()->user()?->isCashier() && ! $product->is_active) {
+            return response()->json(['message' => 'Produk tidak ditemukan.'], 404);
         }
+
+        return new ProductResource($product);
     }
 
-    /**
-     * Update the specified product and its stock level.
-     */
     public function update(
         UpdateProductRequest $request,
         Product $product,
         ProductService $productService,
-    ): ProductResource|JsonResponse {
-        try {
-            $updatedProduct = $productService->updateProduct($product, $request->validated());
-
-            return new ProductResource($updatedProduct);
-        } catch (Throwable $exception) {
-            Log::error('Failed to update product.', [
-                'product_id' => $product->id,
-                'exception' => $exception,
-            ]);
-
-            return response()->json(['message' => 'Failed to update product.'], 500);
-        }
+    ): ProductResource {
+        return new ProductResource($productService->updateProduct($product, $request->validated()));
     }
 
-    /**
-     * Remove the specified product from storage.
-     */
-    public function destroy(Request $request, Product $product, ProductService $productService): JsonResponse
+    public function activate(Product $product): ProductResource
     {
-        try {
-            $productService->deleteProduct($product);
+        $product->forceFill(['is_active' => true])->save();
 
-            return response()->json(null, 204);
-        } catch (ProductInUseException $exception) {
-            return $exception->render($request);
-        } catch (Throwable $exception) {
-            Log::error('Failed to delete product.', [
-                'product_id' => $product->id,
-                'exception' => $exception,
-            ]);
+        return new ProductResource($product->refresh());
+    }
 
-            return response()->json(['message' => 'Failed to delete product.'], 500);
-        }
+    public function deactivate(Product $product): ProductResource
+    {
+        $product->forceFill(['is_active' => false])->save();
+
+        return new ProductResource($product->refresh());
+    }
+
+    public function stockIn(
+        RestockProductRequest $request,
+        Product $product,
+        ProductService $productService,
+    ): ProductResource {
+        $updated = $productService->restockProduct(
+            $product,
+            $request->integer('quantity'),
+            $request->user(),
+            $request->validated()['note'] ?? null,
+        );
+
+        return new ProductResource($updated);
+    }
+
+    public function adjustStock(
+        AdjustStockRequest $request,
+        Product $product,
+        StockService $stockService,
+    ): ProductResource {
+        $updated = $stockService->adjust(
+            $product,
+            $request->integer('delta'),
+            $request->user(),
+            $request->validated()['note'],
+        );
+
+        return new ProductResource($updated);
+    }
+
+    public function stockMovements(Product $product): AnonymousResourceCollection
+    {
+        $movements = $product->stockMovements()->latest('id')->paginate(50);
+
+        return StockMovementResource::collection($movements);
     }
 }

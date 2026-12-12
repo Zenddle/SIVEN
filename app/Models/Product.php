@@ -39,13 +39,23 @@ class Product extends Model
     }
 
     /**
-     * Get the transaction items that reference this product.
+     * Get the sale items that reference this product.
      *
-     * @return HasMany<TransactionItem, $this>
+     * @return HasMany<SaleItem, $this>
      */
-    public function transactionItems(): HasMany
+    public function saleItems(): HasMany
     {
-        return $this->hasMany(TransactionItem::class);
+        return $this->hasMany(SaleItem::class);
+    }
+
+    /**
+     * Get the stock movements for this product.
+     *
+     * @return HasMany<StockMovement, $this>
+     */
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
     }
 
     /**

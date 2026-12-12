@@ -1,9 +1,8 @@
-import { createRouter, createWebHistory, type NavigationGuard } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
 // Public routes
 const Login = () => import('@/views/LoginView.vue')
-const Register = () => import('@/views/RegisterView.vue')
 
 // Protected routes - Kasir
 const POSView = () => import('@/views/POSView.vue')
@@ -15,10 +14,12 @@ const ProductManagement = () => import('@/views/admin/ProductManagement.vue')
 const StockIn = () => import('@/views/admin/StockIn.vue')
 const AdjustStock = () => import('@/views/admin/AdjustStock.vue')
 const OnlineOrders = () => import('@/views/admin/OnlineOrders.vue')
+const StockMovements = () => import('@/views/admin/StockMovementsView.vue')
+const Forbidden = () => import('@/views/ForbiddenView.vue')
 
 const routes = [
-  { path: '/login', component: Login },
-  { path: '/register', component: Register },
+  { path: '/login', component: Login, meta: { public: true } },
+  { path: '/forbidden', component: Forbidden, meta: { public: true } },
   {
     path: '/',
     component: () => import('@/layouts/MainLayout.vue'),
@@ -31,6 +32,7 @@ const routes = [
       { path: '/admin/products', component: ProductManagement, meta: { role: ['admin'] } },
       { path: '/admin/stock-in', component: StockIn, meta: { role: ['admin'] } },
       { path: '/admin/adjust-stock', component: AdjustStock, meta: { role: ['admin'] } },
+      { path: '/admin/stock-movements', component: StockMovements, meta: { role: ['admin'] } },
       { path: '/admin/online-orders', component: OnlineOrders, meta: { role: ['admin'] } },
     ],
   },
@@ -42,32 +44,32 @@ const router = createRouter({
 })
 
 // Guard - cek autentikasi dan role
-router.beforeEach((to, from, next) => {
+router.beforeEach((to) => {
   const authStore = useAuthStore()
-  const requiresAuth = to.matched.some((record) => record.path !== '/login' && record.path !== '/register')
-  const userRole = authStore.user?.role
 
-  if (requiresAuth) {
-    if (!authStore.isAuthenticated) {
-      next('/login')
-      return
-    }
-
-    // Cek role jika route punya constraint role
-    const allowedRoles = to.meta?.role as string[]
-    if (allowedRoles && !allowedRoles.includes(userRole || '')) {
-      next('/pos') // Default ke POS jika role tidak match
-      return
-    }
+  if (to.meta.public) {
+    return true
   }
 
-  // Jika sudah login, arahkan dari /login ke /pos
-  if ((to.path === '/login' || to.path === '/register') && authStore.isAuthenticated) {
-    next('/pos')
-    return
+  if (!authStore.isAuthenticated) {
+    return { path: '/login', query: { redirect: to.fullPath } }
   }
 
-  next()
+  if (to.path === '/') {
+    return authStore.user?.role === 'admin' ? '/admin' : '/pos'
+  }
+
+  const allowedRoles = to.meta.role as string[] | undefined
+
+  if (allowedRoles && !allowedRoles.includes(authStore.user?.role ?? '')) {
+    if (!authStore.user) {
+      return { path: '/login', query: { redirect: to.fullPath } }
+    }
+
+    return '/forbidden'
+  }
+
+  return true
 })
 
 export default router
