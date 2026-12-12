@@ -42,7 +42,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 
 | 📥 Backlog | 📋 To Do | 🔧 In Progress | 🔍 In Review | ✅ Done |
 |---|---|---|---|---|
-| T-11 … T-38 | — | — | T-11, T-16, T-27 | T-00 … T-18, T-28 … T-33 |
+| T-11 … T-38 | — | — | T-11, T-16, T-27 | T-00 … T-19, T-28 … T-33 |
 
 **Papan Status per kartu** (perbarui setiap kartu berpindah; riwayat perpindahan di §9.1):
 
@@ -67,7 +67,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | `[R]` | T-16 | Riwayat & detail penjualan | 4 | 70% | M | M | In Review |
 | `[x]` | T-17 | Harness tes konkurensi | 5 | 30% | L | M | Done |
 | `[x]` | T-18 | Tulis tes yang gagal terhadap versi naif (TDD) | 5 | 30% | M | M | Done |
-| `[ ]` | T-19 | `CheckoutService` all-or-nothing | 5 | 30% | L | M | Backlog |
+| `[x]` | T-19 | `CheckoutService` all-or-nothing | 5 | 30% | L | M | Done |
 | `[ ]` | T-20 | Pemetaan error DB, retry deadlock, lock timeout | 5 | 30% | M | M | Backlog |
 | `[ ]` | T-21 | Tes edge case lengkap | 5 | 30% | L | M | Backlog |
 | `[ ]` | T-22 | Uji deadlock (EC-04) | 5 | 30% | M | M | Backlog |
@@ -100,11 +100,11 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 9. Tandai `[x]` pada kartu **hanya** setelah seluruh butir "Selesai jika" tercentang.
 
 ### 1.3 Definition of Ready
-- [ ] Dependensi kartu sudah `[x]` (*Done*)
-- [ ] Semua keputusan terkait (`D-xx`) sudah **dikonfirmasi** (tidak ada yang masih `[~]`)
-- [ ] Bagian dokumen yang relevan sudah dibaca dan tidak ambigu
-- [ ] Kriteria "Selesai jika" jelas dan dapat diuji
-- [ ] Cabang/commit sebelumnya bersih (`git status` kosong)
+  - [ ] Dependensi kartu sudah `[x]` (*Done*)
+  - [ ] Semua keputusan terkait (`D-xx`) sudah **dikonfirmasi** (tidak ada yang masih `[~]`)
+  - [ ] Bagian dokumen yang relevan sudah dibaca dan tidak ambigu
+  - [ ] Kriteria "Selesai jika" jelas dan dapat diuji
+  - [ ] Cabang/commit sebelumnya bersih (`git status` kosong)
 
 ### 1.4 Ringkasan Fase & Progres
 
@@ -115,10 +115,10 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 3/3 |
 | 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 3/5 |
 | 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 1/2 |
-| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 2/10 |
+| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 3/10 |
 | 6 | Klien (Vue) | T-27 … T-33 | 70% | 6/7 |
 | 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 0/5 |
-| | **Total** | | | **23/39** |
+| | **Total** | | | **24/39** |
 
 > Perbarui kolom Progres setiap kartu mencapai `[x]`.
 
@@ -162,12 +162,12 @@ flowchart LR
 | **4. Integrasi & Validasi** | Kamu | Pastikan komponen berfungsi end-to-end (klien ↔ API ↔ DB); jalankan seluruh tes; sinkronkan dokumen | Fitur *Done* + commit |
 
 **Checklist per iterasi**
-- [ ] Prompt hanya mencakup **satu kartu**
-- [ ] Hasil AI sudah dibaca penuh (bukan hanya dijalankan)
-- [ ] Bagian transaksi/lock/otorisasi dipahami baris demi baris
-- [ ] Tes sukses **dan** gagal lolos; invarian bersih bila menyentuh stok
-- [ ] Dokumen sinkron; commit rapi
-- [ ] Papan Kanban dan log §9 diperbarui
+  - [ ] Prompt hanya mencakup **satu kartu**
+  - [ ] Hasil AI sudah dibaca penuh (bukan hanya dijalankan)
+  - [ ] Bagian transaksi/lock/otorisasi dipahami baris demi baris
+  - [ ] Tes sukses **dan** gagal lolos; invarian bersih bila menyentuh stok
+  - [ ] Dokumen sinkron; commit rapi
+  - [ ] Papan Kanban dan log §9 diperbarui
 
 ---
 
@@ -401,10 +401,10 @@ dan jangan mengubah bagian lain.
 - **Instruksi ke AI:** `POST /sales` yang memproses item **satu per satu tanpa transaksi tunggal**: cek stok lalu kurangi; sisipkan `usleep(50000)` antara cek dan tulis. **Tujuan: pembanding demo.**
 - **Selesai jika:**
   - [x] alur normal berjalan (HP-01)
-    - [x] commit diberi tag `v0-naive`
-    - [x] kamu bisa menjelaskan mengapa versi ini salah (TOCTOU + tanpa atomicity)
+  - [x] commit diberi tag `v0-naive`
+  - [x] kamu bisa menjelaskan mengapa versi ini salah (TOCTOU + tanpa atomicity)
   - **Fokus review:**
-    - [x] versi ini **tidak boleh** dipakai sebagai final; catat di §9.
+  - [x] versi ini **tidak boleh** dipakai sebagai final; catat di §9.
 
 #### [R] T-16 · Riwayat & detail penjualan `[70%]` · M · M
 - **Bergantung pada:** T-15, T-08
@@ -425,9 +425,9 @@ dan jangan mengubah bagian lain.
 - **Instruksi ke AI:** siapkan database uji `koperasi_test` (tanpa `RefreshDatabase`); helper reset+seed ke keadaan dikenal; pelari beban: (A) proses PHP paralel (`Process::pool`) ke service, dan/atau (B) skrip k6 ke server multi-worker; `.env.testing` dengan throttle dinaikkan.
 - **Selesai jika:**
   - [x] kamu dapat menjalankan N request benar-benar paralel
-    - [x] terbukti dengan **versi naif menghasilkan hasil salah** pada tes sederhana (mis. stok negatif/oversell). **Jika versi naif tidak pernah gagal, harness belum valid.**
+  - [x] terbukti dengan **versi naif menghasilkan hasil salah** pada tes sederhana (mis. stok negatif/oversell). **Jika versi naif tidak pernah gagal, harness belum valid.**
     - **Fokus review:**
-    - [x] server tidak satu-thread; data tes ter-commit sungguhan.
+  - [x] server tidak satu-thread; data tes ter-commit sungguhan.
 
 #### [x] T-18 · Tulis tes yang gagal terhadap versi naif (TDD) `[30%]` · M · M
 - **Bergantung pada:** T-17
@@ -435,26 +435,26 @@ dan jangan mengubah bagian lain.
 - **Instruksi ke AI:** tulis TC-02 (rollback multi-item: periksa stok semua produk dan tabel `sales/sale_items/stock_movements` tidak berubah), TC-03 (20 paralel, stok 5), TC-05 (fault injection setelah item ke-3).
 - **Selesai jika:**
   - [x] ketiga tes **gagal** terhadap `v0-naive` dengan alasan yang benar
-    - [x] simpan log/tangkapan layar sebagai bahan demo
+  - [x] simpan log/tangkapan layar sebagai bahan demo
 
-#### [ ] T-19 · `CheckoutService` all-or-nothing `[30%]` ★ · L · M
+#### [x] T-19 · `CheckoutService` all-or-nothing `[30%]` ★ · L · M
 - **Bergantung pada:** T-18, T-10, T-13
 - **Terkait:** FR-30–FR-35; BR-02, BR-03, BR-04, BR-05, BR-06, BR-09; EC-01, EC-03, EC-05, EC-07; R-ACID-01…16
 - **Instruksi ke AI:** gunakan prompt contoh §3.2. Ikuti `ARCHITECTURE.md` §6.3 persis. Hubungkan `POST /sales` ke service ini (menggantikan versi naif).
 - **Output:** `CheckoutService`, `CheckoutRejectedException`, `CheckoutRequest`, `SaleResource`, tes.
 - **Selesai jika:**
-  - [ ] **TC-02, TC-03, TC-05, TC-07 lolos**
-  - [ ] invarian 1–4 bersih
-  - [ ] respons 409 memuat **semua** item bermasalah (FR-34)
-  - [ ] invoice unik (FR-35)
-- **Fokus review manual (wajib baris demi baris):**
-  - [ ] Satu `DB::transaction` untuk seluruh keranjang
-  - [ ] `whereIn → orderBy('id') → lockForUpdate()` di awal
-  - [ ] Tidak ada `SELECT` stok sebelum lock
-  - [ ] Update bersyarat `AND stock >= ?` + cek `affected rows`
-  - [ ] Tidak ada `try/catch` yang menelan exception di dalam transaksi
-  - [ ] Mutasi stok ditulis dalam transaksi yang sama
-  - [ ] Total dari harga DB via bcmath
+  - [x] **TC-02, TC-03, TC-05, TC-07 lolos**
+  - [x] invarian 1–4 bersih
+  - [x] respons 409 memuat **semua** item bermasalah (FR-34)
+  - [x] invoice unik (FR-35)
+  - **Fokus review manual (wajib baris demi baris):**
+  - [x] Satu `DB::transaction` untuk seluruh keranjang
+  - [x] `whereIn → orderBy('id') → lockForUpdate()` di awal
+  - [x] Tidak ada `SELECT` stok sebelum lock
+  - [x] Update bersyarat `AND stock >= ?` + cek `affected rows`
+  - [x] Tidak ada `try/catch` yang menelan exception di dalam transaksi
+  - [x] Mutasi stok ditulis dalam transaksi yang sama
+  - [x] Total dari harga DB via bcmath
 
 #### [ ] T-20 · Pemetaan error DB, retry deadlock, lock timeout `[30%]` · M · M
 - **Bergantung pada:** T-19, T-09
@@ -663,14 +663,14 @@ dan jangan mengubah bagian lain.
 | 8 | Penutup | 1 mnt | Refleksi 70/30: apa yang AI kerjakan, apa yang kamu putuskan dan buktikan |
 
 ### 6.1 Persiapan demo
-- [ ] Skrip **reset data** satu perintah (`migrate:fresh --seed` + data skenario)
-- [ ] Tag `v0-naive` dan `v1.0-final` dapat di-*checkout* cepat (atau dua salinan jalan berdampingan)
-- [ ] Server **multi-worker** aktif; throttle sesuai `.env.testing`
-- [ ] Skrip k6/paralel siap dengan satu perintah; hasil terbaca jelas (201/409/other)
-- [ ] Pemeriksa invarian siap ditampilkan
-- [ ] Rekaman layar cadangan + tangkapan layar hasil `EXPLAIN` dan hasil beban
-- [ ] Koneksi/instalasi diuji di perangkat presentasi
-- [ ] `APP_DEBUG=false`; tidak ada rahasia terlihat di layar
+  - [ ] Skrip **reset data** satu perintah (`migrate:fresh --seed` + data skenario)
+  - [ ] Tag `v0-naive` dan `v1.0-final` dapat di-*checkout* cepat (atau dua salinan jalan berdampingan)
+  - [ ] Server **multi-worker** aktif; throttle sesuai `.env.testing`
+  - [ ] Skrip k6/paralel siap dengan satu perintah; hasil terbaca jelas (201/409/other)
+  - [ ] Pemeriksa invarian siap ditampilkan
+  - [ ] Rekaman layar cadangan + tangkapan layar hasil `EXPLAIN` dan hasil beban
+  - [ ] Koneksi/instalasi diuji di perangkat presentasi
+  - [ ] `APP_DEBUG=false`; tidak ada rahasia terlihat di layar
 
 ### 6.2 Rencana cadangan
 Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan layar tes dan jalankan tes otomatis di terminal.
@@ -707,28 +707,28 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 > Penanda mengikuti legenda §1.0. Centang `[x]` hanya bila bukti (tes/commit/tangkapan layar) tersedia.
 
 **Repositori Kode (Klien & REST API)**
-- [ ] Bersih (lint bersih, tanpa kode mati/debug) dan **terdokumentasi** (README lengkap)
-- [ ] **Lolos tes The 30% Hard Problem** (TC-02, 03, 04, 05, 10, 11, 19, 23 hijau)
-- [ ] Tidak ada rahasia di repo; `.env.example` tersedia
-- [ ] Riwayat commit bertahap; tag `v0-naive` dan `v1.0-final`
+  - [ ] Bersih (lint bersih, tanpa kode mati/debug) dan **terdokumentasi** (README lengkap)
+  - [ ] **Lolos tes The 30% Hard Problem** (TC-02, 03, 04, 05, 10, 11, 19, 23 hijau)
+  - [ ] Tidak ada rahasia di repo; `.env.example` tersedia
+  - [ ] Riwayat commit bertahap; tag `v0-naive` dan `v1.0-final`
 
 **Dokumen Konteks (Markdown) di root repository**
-- [ ] `REQUIREMENTS.md`
-- [ ] `ARCHITECTURE.md`
-- [ ] `RULES.md`
-- [ ] `TASKS.md`
-- [ ] Keempatnya **konsisten dengan kode** (T-35)
+  - [ ] `REQUIREMENTS.md`
+  - [ ] `ARCHITECTURE.md`
+  - [ ] `RULES.md`
+  - [ ] `TASKS.md`
+  - [ ] Keempatnya **konsisten dengan kode** (T-35)
 
 **Presentasi Final**
-- [ ] Mendemonstrasikan **Edge Case / Beban Ekstrem**, bukan Happy Path
-- [ ] Demo versi naif vs final; hasil beban; pemeriksa invarian
-- [ ] Rencana cadangan siap; sudah dilatih
+  - [ ] Mendemonstrasikan **Edge Case / Beban Ekstrem**, bukan Happy Path
+  - [ ] Demo versi naif vs final; hasil beban; pemeriksa invarian
+  - [ ] Rencana cadangan siap; sudah dilatih
 
 **Kriteria penerimaan proyek (REQ §13.2)**
-- [ ] Semua FR berprioritas M berjalan end-to-end
-- [ ] TC-01…TC-25 lolos (atau pengecualian terdokumentasi)
-- [ ] Tidak ada stok negatif; invarian 1–4 bersih setelah beban
-- [ ] Tidak ada error 500 pada seluruh skenario
+  - [ ] Semua FR berprioritas M berjalan end-to-end
+  - [ ] TC-01…TC-25 lolos (atau pengecualian terdokumentasi)
+  - [ ] Tidak ada stok negatif; invarian 1–4 bersih setelah beban
+  - [ ] Tidak ada error 500 pada seluruh skenario
 
 ---
 
@@ -768,6 +768,7 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-12 | T-15 | Versi naif hanya demo di `POST /api/v1/naive/sales`; `/api/v1/sales` tetap memakai `CheckoutService` final. Naif tidak memakai transaksi/lock dan gagal all-or-nothing (TC-02). | Naif tidak boleh dipakai final; catat di presentasi. |
 | 2026-12-12 | T-17 | Harness `concurrency:run --both` di `koperasi_test`: final contention 5/15/0 stock0 sales5 items5, atomicity 409 stock10 sales0 items0; naif contention 5/11/4 stock0 sales20 items5, atomicity 409 stock9 sales1 items1; `HARNESS VALID`. Opsinya A (proses paralel ke service), belum HTTP multi-worker/k6 (opsi B). | Catat di presentasi; opsi B untuk T-25. |
 | 2026-12-12 | T-18 | TC-02/TC-05 PHPUnit lulus (rollback penuh, counts tabel/stok tidak berubah); harness `--both` membuktikan final benar dan naif gagal all-or-nothing. Log di `tools/concurrency/README.md`. | Jalankan ulang setelah perubahan checkout. |
+| 2026-12-12 | T-19 | `CheckoutAtomicityTest` 3/3 (TC-02/TC-05/TC-07); TC-07 409 dengan 3 detail (2 `INSUFFICIENT_STOCK` + 1 `PRODUCT_INACTIVE`), stok tidak berubah, 2 invoice unik, 4 query invarian 0 baris. Full suite 92/92, 283 assertions; client build OK. | Jalankan ulang setelah perubahan checkout. |
 
 ### 9.3 Pelanggaran aturan oleh AI (bahan refleksi & presentasi)
 
