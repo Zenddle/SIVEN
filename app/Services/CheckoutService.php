@@ -24,6 +24,7 @@ class CheckoutService
      */
     public function checkout(array $items, User $actor, string $channel): Sale
     {
+        DB::statement('SET SESSION innodb_lock_wait_timeout = '.(int) config('koperasi.lock_wait_timeout', 5));
         $lines = $this->normalize($items);
 
         return DB::transaction(function () use ($lines, $actor, $channel): Sale {

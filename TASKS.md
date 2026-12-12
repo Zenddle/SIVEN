@@ -42,7 +42,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 
 | 📥 Backlog | 📋 To Do | 🔧 In Progress | 🔍 In Review | ✅ Done |
 |---|---|---|---|---|
-| T-11 … T-38 | — | — | T-11, T-16, T-27 | T-00 … T-19, T-28 … T-33 |
+| T-11 … T-38 | — | — | T-11, T-16, T-27 | T-00 … T-20, T-28 … T-33 |
 
 **Papan Status per kartu** (perbarui setiap kartu berpindah; riwayat perpindahan di §9.1):
 
@@ -68,7 +68,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | `[x]` | T-17 | Harness tes konkurensi | 5 | 30% | L | M | Done |
 | `[x]` | T-18 | Tulis tes yang gagal terhadap versi naif (TDD) | 5 | 30% | M | M | Done |
 | `[x]` | T-19 | `CheckoutService` all-or-nothing | 5 | 30% | L | M | Done |
-| `[ ]` | T-20 | Pemetaan error DB, retry deadlock, lock timeout | 5 | 30% | M | M | Backlog |
+| `[x]` | T-20 | Pemetaan error DB, retry deadlock, lock timeout | 5 | 30% | M | M | Done |
 | `[ ]` | T-21 | Tes edge case lengkap | 5 | 30% | L | M | Backlog |
 | `[ ]` | T-22 | Uji deadlock (EC-04) | 5 | 30% | M | M | Backlog |
 | `[ ]` | T-23 | Pemeriksa invarian | 5 | 30% | M | M | Backlog |
@@ -115,10 +115,10 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 3/3 |
 | 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 3/5 |
 | 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 1/2 |
-| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 3/10 |
+| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 4/10 |
 | 6 | Klien (Vue) | T-27 … T-33 | 70% | 6/7 |
 | 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 0/5 |
-| | **Total** | | | **24/39** |
+| | **Total** | | | **25/39** |
 
 > Perbarui kolom Progres setiap kartu mencapai `[x]`.
 
@@ -456,13 +456,13 @@ dan jangan mengubah bagian lain.
   - [x] Mutasi stok ditulis dalam transaksi yang sama
   - [x] Total dari harga DB via bcmath
 
-#### [ ] T-20 · Pemetaan error DB, retry deadlock, lock timeout `[30%]` · M · M
+#### [x] T-20 · Pemetaan error DB, retry deadlock, lock timeout `[30%]` · M · M
 - **Bergantung pada:** T-19, T-09
 - **Terkait:** NFR-07; R-ACID-10, R-ACID-15; `ARCHITECTURE.md` §7.2, §14.3
 - **Instruksi ke AI:** retry deadlock (≤ `deadlock_retries`); 1205 dan koneksi hilang → 503 `TRY_AGAIN`; 3819 pada `chk_products_stock` → 409 + log peringatan; set `innodb_lock_wait_timeout = 5`.
 - **Selesai jika:**
-  - [ ] tes yang mensimulasikan deadlock/timeout menghasilkan 503 terdefinisi (bukan 500)
-  - [ ] batas retry terbukti
+  - [x] tes yang mensimulasikan deadlock/timeout menghasilkan 503 terdefinisi (bukan 500)
+  - [x] batas retry terbukti
 
 #### [ ] T-21 · Tes edge case lengkap `[30%]` · L · M
 - **Bergantung pada:** T-19
@@ -769,6 +769,7 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-12 | T-17 | Harness `concurrency:run --both` di `koperasi_test`: final contention 5/15/0 stock0 sales5 items5, atomicity 409 stock10 sales0 items0; naif contention 5/11/4 stock0 sales20 items5, atomicity 409 stock9 sales1 items1; `HARNESS VALID`. Opsinya A (proses paralel ke service), belum HTTP multi-worker/k6 (opsi B). | Catat di presentasi; opsi B untuk T-25. |
 | 2026-12-12 | T-18 | TC-02/TC-05 PHPUnit lulus (rollback penuh, counts tabel/stok tidak berubah); harness `--both` membuktikan final benar dan naif gagal all-or-nothing. Log di `tools/concurrency/README.md`. | Jalankan ulang setelah perubahan checkout. |
 | 2026-12-12 | T-19 | `CheckoutAtomicityTest` 3/3 (TC-02/TC-05/TC-07); TC-07 409 dengan 3 detail (2 `INSUFFICIENT_STOCK` + 1 `PRODUCT_INACTIVE`), stok tidak berubah, 2 invoice unik, 4 query invarian 0 baris. Full suite 92/92, 283 assertions; client build OK. | Jalankan ulang setelah perubahan checkout. |
+| 2026-12-12 | T-20 | `CheckoutErrorMappingTest` 6/6 (18 assertions): 1205/2006 → 503 `TRY_AGAIN`, 1213 setelah retry → 503, batas retry 3 attempts terverifikasi, 3819 → 409 + log warning, session `innodb_lock_wait_timeout=5`. Full suite 98/98, 301 assertions; client build OK. | Jalankan ulang setelah perubahan checkout. |
 
 ### 9.3 Pelanggaran aturan oleh AI (bahan refleksi & presentasi)
 

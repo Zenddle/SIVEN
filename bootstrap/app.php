@@ -15,6 +15,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
@@ -62,7 +63,7 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($e instanceof QueryException) {
                 $driverCode = (int) ($e->errorInfo[1] ?? 0);
 
-                if (in_array($driverCode, [1205, 1213], true)) {
+                if (in_array($driverCode, [1205, 1213, 2006, 2013], true)) {
                     return response()->json([
                         'error' => [
                             'code' => 'TRY_AGAIN',
@@ -73,6 +74,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 }
 
                 if ($driverCode === 3819) {
+                    Log::warning('Database constraint violation on stock check', [
+                        'error' => $e->getMessage(),
+                        'driver_code' => $driverCode,
+                    ]);
+
                     return response()->json([
                         'error' => [
                             'code' => 'CHECKOUT_REJECTED',
