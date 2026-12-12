@@ -101,10 +101,22 @@ class CheckoutService
                 ]);
 
                 $this->stockService->recordSaleMovement($product, $quantity, $stockAfter, $sale->id, $actor);
+
+                $this->afterSaleLine($sale, $product, $quantity);
             }
 
             return $sale->load('items.product');
         }, config('koperasi.deadlock_retries', 3));
+    }
+
+    /**
+     * Extension point for fault-injection tests (TC-05). The default is a no-op;
+     * a test subclass can throw after a given number of persisted lines, which
+     * proves the surrounding DB transaction rolls everything back.
+     */
+    protected function afterSaleLine(Sale $sale, Product $product, int $quantity): void
+    {
+        //
     }
 
     /**

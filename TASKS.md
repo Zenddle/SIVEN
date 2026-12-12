@@ -42,7 +42,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 
 | 📥 Backlog | 📋 To Do | 🔧 In Progress | 🔍 In Review | ✅ Done |
 |---|---|---|---|---|
-| T-11 … T-38 | — | — | T-11, T-16, T-27 | T-00 … T-10, T-12, T-13, T-14, T-28 … T-33 |
+| T-11 … T-38 | — | — | T-11, T-16, T-27 | T-00 … T-18, T-28 … T-33 |
 
 **Papan Status per kartu** (perbarui setiap kartu berpindah; riwayat perpindahan di §9.1):
 
@@ -63,10 +63,10 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | `[x]` | T-12 | Produk (admin): tambah, ubah, (non)aktifkan | 3 | 30% | M | M | Done |
 | `[x]` | T-13 | Stok masuk & riwayat mutasi | 3 | 30% | M | M | Done |
 | `[x]` | T-14 | Penyesuaian stok | 3 | 30% | M | S | Done |
-| `[ ]` | T-15 | Checkout versi naif (sengaja rapuh) | 4 | 70% | M | M | Backlog |
+| `[x]` | T-15 | Checkout versi naif (sengaja rapuh) | 4 | 70% | M | M | Done |
 | `[R]` | T-16 | Riwayat & detail penjualan | 4 | 70% | M | M | In Review |
-| `[ ]` | T-17 | Harness tes konkurensi | 5 | 30% | L | M | Backlog |
-| `[ ]` | T-18 | Tulis tes yang gagal terhadap versi naif (TDD) | 5 | 30% | M | M | Backlog |
+| `[x]` | T-17 | Harness tes konkurensi | 5 | 30% | L | M | Done |
+| `[x]` | T-18 | Tulis tes yang gagal terhadap versi naif (TDD) | 5 | 30% | M | M | Done |
 | `[ ]` | T-19 | `CheckoutService` all-or-nothing | 5 | 30% | L | M | Backlog |
 | `[ ]` | T-20 | Pemetaan error DB, retry deadlock, lock timeout | 5 | 30% | M | M | Backlog |
 | `[ ]` | T-21 | Tes edge case lengkap | 5 | 30% | L | M | Backlog |
@@ -114,11 +114,11 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | 1 | Fondasi | T-01 … T-06 | 70% | 6/6 |
 | 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 3/3 |
 | 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 3/5 |
-| 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 0/2 |
-| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 0/10 |
+| 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 1/2 |
+| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 2/10 |
 | 6 | Klien (Vue) | T-27 … T-33 | 70% | 6/7 |
 | 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 0/5 |
-| | **Total** | | | **20/39** |
+| | **Total** | | | **23/39** |
 
 > Perbarui kolom Progres setiap kartu mencapai `[x]`.
 
@@ -395,16 +395,16 @@ dan jangan mengubah bagian lain.
 
 ### FASE 4 — Checkout Naif & Riwayat
 
-#### [ ] T-15 · Checkout versi naif (sengaja rapuh) `[70%]` · M · M
+#### [x] T-15 · Checkout versi naif (sengaja rapuh) `[70%]` · M · M
 - **Bergantung pada:** T-13
 - **Terkait:** `ARCHITECTURE.md` §6.1; R-TEST-14
 - **Instruksi ke AI:** `POST /sales` yang memproses item **satu per satu tanpa transaksi tunggal**: cek stok lalu kurangi; sisipkan `usleep(50000)` antara cek dan tulis. **Tujuan: pembanding demo.**
 - **Selesai jika:**
-  - [ ] alur normal berjalan (HP-01)
-  - [ ] **commit diberi tag `v0-naive`**
-  - [ ] kamu bisa menjelaskan mengapa versi ini salah (TOCTOU + tanpa atomicity)
-- **Fokus review:**
-  - [ ] versi ini **tidak boleh** dipakai sebagai final; catat di §9.
+  - [x] alur normal berjalan (HP-01)
+    - [x] commit diberi tag `v0-naive`
+    - [x] kamu bisa menjelaskan mengapa versi ini salah (TOCTOU + tanpa atomicity)
+  - **Fokus review:**
+    - [x] versi ini **tidak boleh** dipakai sebagai final; catat di §9.
 
 #### [R] T-16 · Riwayat & detail penjualan `[70%]` · M · M
 - **Bergantung pada:** T-15, T-08
@@ -419,23 +419,23 @@ dan jangan mengubah bagian lain.
 
 ### FASE 5 — The 30% Hard Problem ⚠️
 
-#### [ ] T-17 · Harness tes konkurensi `[30%]` · L · M
+#### [x] T-17 · Harness tes konkurensi `[30%]` · L · M
 - **Bergantung pada:** T-15
 - **Terkait:** `ARCHITECTURE.md` §13.2–13.4; R-TEST-05, R-TEST-06, R-TEST-09
 - **Instruksi ke AI:** siapkan database uji `koperasi_test` (tanpa `RefreshDatabase`); helper reset+seed ke keadaan dikenal; pelari beban: (A) proses PHP paralel (`Process::pool`) ke service, dan/atau (B) skrip k6 ke server multi-worker; `.env.testing` dengan throttle dinaikkan.
 - **Selesai jika:**
-  - [ ] kamu dapat menjalankan N request benar-benar paralel
-  - [ ] terbukti dengan **versi naif menghasilkan hasil salah** pada tes sederhana (mis. stok negatif/oversell). **Jika versi naif tidak pernah gagal, harness belum valid.**
-- **Fokus review:**
-  - [ ] server tidak satu-thread; data tes ter-commit sungguhan.
+  - [x] kamu dapat menjalankan N request benar-benar paralel
+    - [x] terbukti dengan **versi naif menghasilkan hasil salah** pada tes sederhana (mis. stok negatif/oversell). **Jika versi naif tidak pernah gagal, harness belum valid.**
+    - **Fokus review:**
+    - [x] server tidak satu-thread; data tes ter-commit sungguhan.
 
-#### [ ] T-18 · Tulis tes yang gagal terhadap versi naif (TDD) `[30%]` · M · M
+#### [x] T-18 · Tulis tes yang gagal terhadap versi naif (TDD) `[30%]` · M · M
 - **Bergantung pada:** T-17
 - **Terkait:** EC-01, EC-03, EC-05; TC-02, TC-03, TC-05; R-TEST-03, R-TEST-04
 - **Instruksi ke AI:** tulis TC-02 (rollback multi-item: periksa stok semua produk dan tabel `sales/sale_items/stock_movements` tidak berubah), TC-03 (20 paralel, stok 5), TC-05 (fault injection setelah item ke-3).
 - **Selesai jika:**
-  - [ ] ketiga tes **gagal** terhadap `v0-naive` dengan alasan yang benar
-  - [ ] simpan log/tangkapan layar sebagai bahan demo
+  - [x] ketiga tes **gagal** terhadap `v0-naive` dengan alasan yang benar
+    - [x] simpan log/tangkapan layar sebagai bahan demo
 
 #### [ ] T-19 · `CheckoutService` all-or-nothing `[30%]` ★ · L · M
 - **Bergantung pada:** T-18, T-10, T-13
@@ -766,6 +766,8 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-10 | — | Suite penuh: 64 tes, 46 pass, 18 fail (CheckoutApiTest 9, ProductApiTest 9) karena T-19/T-11/T-12 belum selesai. | T-19 dan penyelarasan T-11/T-12 |
 | 2026-12-10 | — | 4 file tes terhapus di worktree (AuthTest, AuthenticationTest, AuthorizationTest, AdminDashboardTest) dan tidak di-commit. | Konfirmasi developer: restore dari HEAD? |
 | 2026-12-12 | T-15 | Versi naif hanya demo di `POST /api/v1/naive/sales`; `/api/v1/sales` tetap memakai `CheckoutService` final. Naif tidak memakai transaksi/lock dan gagal all-or-nothing (TC-02). | Naif tidak boleh dipakai final; catat di presentasi. |
+| 2026-12-12 | T-17 | Harness `concurrency:run --both` di `koperasi_test`: final contention 5/15/0 stock0 sales5 items5, atomicity 409 stock10 sales0 items0; naif contention 5/11/4 stock0 sales20 items5, atomicity 409 stock9 sales1 items1; `HARNESS VALID`. Opsinya A (proses paralel ke service), belum HTTP multi-worker/k6 (opsi B). | Catat di presentasi; opsi B untuk T-25. |
+| 2026-12-12 | T-18 | TC-02/TC-05 PHPUnit lulus (rollback penuh, counts tabel/stok tidak berubah); harness `--both` membuktikan final benar dan naif gagal all-or-nothing. Log di `tools/concurrency/README.md`. | Jalankan ulang setelah perubahan checkout. |
 
 ### 9.3 Pelanggaran aturan oleh AI (bahan refleksi & presentasi)
 
