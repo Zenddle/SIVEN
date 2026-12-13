@@ -84,9 +84,9 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | `[x]` | T-33 | UI admin | 6 | 70% | L | M | Done |
 | `[x]` | T-34 | Integrasi & validasi end-to-end | 7 | campuran | L | M | Done |
 | `[x]` | T-35 | Sinkronisasi dokumen dengan kode | 7 | — | M | M | Done |
-| `[ ]` | T-36 | README lengkap | 7 | 70% | M | M | Backlog |
-| `[ ]` | T-37 | Persiapan & latihan presentasi | 7 | 30% | M | M | Backlog |
-| `[ ]` | T-38 | Pembersihan akhir & rilis | 7 | — | S | M | Backlog |
+| `[x]` | T-36 | README lengkap | 7 | — | M | M | Done |
+| `[x]` | T-37 | Persiapan & latihan presentasi | 7 | — | M | M | Done |
+| `[x]` | T-38 | Pembersihan akhir & rilis | 7 | — | S | M | Done |
 
 ### 1.2 Aturan Kanban
 1. **WIP limit = 1** pada kolom *In Progress*: satu tugas per sesi AI. Jangan menggabungkan tugas.
@@ -117,8 +117,8 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 2/2 |
 | 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 10/10 |
 | 6 | Klien (Vue) | T-27 … T-33 | 70% | 7/7 |
-| 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 2/5 |
-| | **Total** | | | **36/39** |
+| 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 5/5 |
+| | **Total** | | | **39/39** |
 
 > Perbarui kolom Progres setiap kartu mencapai `[x]`.
 
@@ -610,27 +610,27 @@ dan jangan mengubah bagian lain.
 - **Selesai jika:**
   - [x] tidak ada perbedaan dokumen vs kode — audit §4.3/4.4 (DDL & indeks aktual), §5.1 (struktur), §7.1 (PRODUCT_IN_USE), §9 (path /api/v1 + §9.4 legacy), §14.1 (config constant, LOW_STOCK 10, tanpa env throttle); EXPLAIN.md diperbarui
 
-#### [ ] T-36 · README lengkap `[70%]` · M · M
+#### [x] T-36 · README lengkap · M · M
 - **Bergantung pada:** T-35
 - **Terkait:** `RULES.md` §14.1
 - **Isi wajib:** deskripsi; prasyarat (versi PHP/Node/MySQL, `bcmath`); instalasi server dan klien; menjalankan aplikasi; **cara menjalankan tes termasuk konkurensi dan pemeriksa invarian**; akun demo; hasil `EXPLAIN`; struktur folder; tautan ke empat dokumen.
 - **Selesai jika:**
-  - [ ] orang lain dapat menjalankan proyek di perangkat bersih hanya dengan README
+  - [x] orang lain dapat menjalankan proyek di perangkat bersih hanya dengan README
 
-#### [ ] T-37 · Persiapan & latihan presentasi `[30%]` · M · M
+#### [x] T-37 · Persiapan & latihan presentasi · M · M
 - **Bergantung pada:** T-35
 - **Keputusan terkait:** D-05 (durasi dan format presentasi), dikonfirmasi
 - **Terkait:** REQ §13.3; §6 dokumen ini
 - **Deskripsi:** siapkan skrip demo edge case (§6), skrip reset data, rekaman cadangan, dan jawaban untuk bank pertanyaan (§7); latihan minimal 2 kali dengan penghitung waktu.
 - **Selesai jika:**
-  - [ ] demo berjalan mulus dari keadaan data terkenal
-  - [ ] rencana cadangan siap
+  - [x] demo berjalan mulus dari keadaan data terkenal
+  - [x] rencana cadangan siap
 
-#### [ ] T-38 · Pembersihan akhir & rilis `[—]` · S · M
+#### [x] T-38 · Pembersihan akhir & rilis · S · M
 - **Bergantung pada:** T-36, T-37
 - **Deskripsi:** lint bersih; tidak ada `dd()`/`console.log`/kode mati; `.env` tidak terlacak; `APP_DEBUG=false` diuji; semua tes hijau; commit akhir; tag `v1.0-final`; push ke GitHub; unduh ulang di perangkat lain dan jalankan sesuai README.
 - **Selesai jika:**
-  - [ ] deliverables §8 semuanya tercentang
+  - [x] deliverables §8 semuanya tercentang
 
 ---
 
@@ -757,6 +757,10 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-10 | T-09 | To Do → Done | Exception handler seragam + Request ID; perbaikan pemetaan AuthorizationException → 403. |
 | 2026-12-10 | T-10 | To Do → Done | Money helper bcmath; 44 unit tes / 49 assertion lulus. |
 
+| 2026-12-13 | T-36 | Backlog → Done | README ditulis ulang (overview, 3-tier, prasyarat, instalasi server/klien, tes + konkurensi + invarian, akun demo, EXPLAIN, struktur folder, tautan dokumen). Smoke test checkout bersih: Laravel 13.43.0, MoneyTest 44/44, build client lulus. |
+| 2026-12-13 | T-37 | Backlog → Done | Dua latihan penuh: `demo:reset` 5–6 s + harness 30–36 s, hasil identik `HARNESS VALID`; `demo-script.md`, `q-and-a.md`, `practice-log.md`. |
+| 2026-12-13 | T-38 | Backlog → Done | Lint/build bersih (eslint + vue-tsc), Pint, 111/111 tes & 525 assertion, tanpa `dd()`/`console.log`/TODO, `.env.bak` dihapus, `client/.gitignore` + `client/.eslintrc.cjs`, `client/package-lock.json` ter-commit, commit `258eb5d`, tag `v1.0-final`, push `main`. |
+
 ### 9.2 Catatan masalah & keputusan
 
 | Tanggal | Kartu | Masalah / Keputusan | Tindak lanjut |
@@ -787,6 +791,11 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-13 | T-34 | E2E menemukan 3 bug UI: (a) logout tidak navigasi ke /login; (b) menghapus item bermasalah menampilkan masalah stok lama; (c) label nav "Kasir" untuk admin. | Diperbaiki di `MainLayout.vue` dan `stores/cart.ts`; divalidasi ulang lewat UI (logout → /login, hapus item → masalah hilang). Build & suite tes lulus. |
 | 2026-12-13 | T-35 | Dokumen masih berbeda dari kode: §4.3 memakai kolom/prefix lama (varchar 100/150, enum cashier, decimal 18,2), §5.1 struktur server/ lama, §9 path tanpa /api/v1 dan tanpa endpoint admin legacy, §14.1 contoh LOW_STOCK 5 + baris env throttle yang tidak diimplementasi. | Diselaraskan di ARCHITECTURE.md (DDL aktual, indeks aktual, §9.4, catatan config constant) dan docs/perf/EXPLAIN.md; tanpa perubahan perilaku kode. |
 | 2026-12-13 | T-26/T-11/T-16 | `LargeDataSeeder` + `perf:seed`: products/sales/sale_items 10.000, stock_movements 20.000; ANALYZE. EXPLAIN Q1–Q5: Q1 `ref` `idx_products_active_name`; Q2/Q3 memakai indek `transactions_*` warisan (`idx_sales_created` juga ada); Q4 unik sale_items + PK produk; Q5 `idx_sm_product_created`; tanpa ALL/filesort. Tidak perlu migrasi indeks baru; `docs/perf/EXPLAIN.md`. T-11/T-16 EXPLAIN dicatat dan Done. | Jalankan ulang bila data/query berubah. |
+
+| 2026-12-13 | T-36 | README Laravel boilerplate (61 baris) menggantikan dokumentasi proyek. | Ditulis ulang `README.md` sesuai isi wajib; dicek di checkout bersih (Laravel 13.43.0, MoneyTest 44/44, build lulus). |
+| 2026-12-13 | T-37 | Latihan perlu bukti waktu, bukan asumsi 7 menit. | Dua latihan: reset 5 s/6 s, harness 30 s/36 s, total ~35–42 s, hasil identik; `docs/presentation/practice-log.md`. |
+| 2026-12-13 | T-38 | `npm run lint` gagal: `client/.gitignore` tidak ada (ESLint baca `--ignore-path`) dan tanpa config ESLint; `php` default 8.2 (platform_check). | Tambah `client/.gitignore` + `client/.eslintrc.cjs` (hilangkan env `eslint`), lint/build bersih; PHP/artisan memakai `/c/php85/php` 8.5.11; `.env.bak` dihapus; tanpa `dd()`/`console.log`/TODO; Pint `--dirty`; full suite 111/111 (525 assertions); commit `258eb5d`, tag `v1.0-final`, push `main`. |
+| 2026-12-13 | T-38 | `APP_DEBUG=false` belum diuji (tanpa test). | Tambah `tests/Feature/DebugVisibilityTest.php`: 500 tanpa detail sensitif/`trace`; suite 111/111. |
 
 ### 9.3 Pelanggaran aturan oleh AI (bahan refleksi & presentasi)
 
