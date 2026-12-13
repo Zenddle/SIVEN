@@ -224,7 +224,7 @@ dan jangan mengubah bagian lain.
 
 ## 4. Kartu Tugas
 
-### [x] ### FASE 0 — Konteks
+### [x] FASE 0 — Konteks
 
 #### [x] T-00 · Tulis & review empat dokumen konteks `[—]` · Ukuran M · Prioritas M
 - **Bergantung pada:** —
@@ -241,7 +241,7 @@ dan jangan mengubah bagian lain.
 
 ---
 
-### [x] ### FASE 1 — Fondasi (70%)
+### [x] FASE 1 — Fondasi (70%)
 
 #### [x] T-01 · Repositori GitHub & struktur awal `[70%]` · S · M
 - **Bergantung pada:** T-00
@@ -309,7 +309,7 @@ dan jangan mengubah bagian lain.
 
 ---
 
-### [x] ### FASE 2 — Auth & Keamanan (30% keamanan)
+### [x] FASE 2 — Auth & Keamanan (30% keamanan)
 
 #### [x] T-07 · Autentikasi (Sanctum) `[30%]` · M · M
 - **Bergantung pada:** T-06
@@ -346,7 +346,7 @@ dan jangan mengubah bagian lain.
 
 ---
 
-### [x] ### FASE 3 — Produk & Stok
+### [x] FASE 3 — Produk & Stok
 
 #### [x] T-10 · Helper uang (bcmath) `[30%]` · S · M
 - **Bergantung pada:** T-02
@@ -397,7 +397,7 @@ dan jangan mengubah bagian lain.
 
 ---
 
-### [x] ### FASE 4 — Checkout Naif & Riwayat
+### [x] FASE 4 — Checkout Naif & Riwayat
 
 #### [x] T-15 · Checkout versi naif (sengaja rapuh) `[70%]` · M · M
 - **Bergantung pada:** T-13
@@ -421,7 +421,7 @@ dan jangan mengubah bagian lain.
 
 ---
 
-### [x] ### FASE 5 — The 30% Hard Problem ⚠️
+### [x] FASE 5 — The 30% Hard Problem ⚠️
 
 #### [x] T-17 · Harness tes konkurensi `[30%]` · L · M
 - **Bergantung pada:** T-15
@@ -531,7 +531,7 @@ dan jangan mengubah bagian lain.
 
 ---
 
-### [x] ### FASE 6 — Klien (Vue)
+### [x] FASE 6 — Klien (Vue)
 
 #### [x] T-27 · Kerangka klien `[70%]` · M · M
 - **Bergantung pada:** T-03, T-07
@@ -595,7 +595,7 @@ dan jangan mengubah bagian lain.
 
 ---
 
-### [x] ### FASE 7 — Integrasi & Finalisasi
+### [x] FASE 7 — Integrasi & Finalisasi
 
 #### [x] T-34 · Integrasi & validasi end-to-end `[campuran]` · L · M
 - **Bergantung pada:** T-31, T-32, T-33, T-25
