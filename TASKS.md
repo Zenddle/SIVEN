@@ -100,11 +100,13 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 9. Tandai `[x]` pada kartu **hanya** setelah seluruh butir "Selesai jika" tercentang.
 
 ### 1.3 Definition of Ready
-  - [ ] Dependensi kartu sudah `[x]` (*Done*)
-  - [ ] Semua keputusan terkait (`D-xx`) sudah **dikonfirmasi** (tidak ada yang masih `[~]`)
-  - [ ] Bagian dokumen yang relevan sudah dibaca dan tidak ambigu
-  - [ ] Kriteria "Selesai jika" jelas dan dapat diuji
-  - [ ] Cabang/commit sebelumnya bersih (`git status` kosong)
+  - [x] Dependensi kartu sudah `[x]` (*Done*)
+  - [x] Semua keputusan terkait (`D-xx`) sudah **dikonfirmasi** (tidak ada yang masih `[~]`)
+  - [x] Bagian dokumen yang relevan sudah dibaca dan tidak ambigu
+  - [x] Kriteria "Selesai jika" jelas dan dapat diuji
+  - [x] Cabang/commit sebelumnya bersih (`git status` kosong)
+
+> Diverifikasi saat finalisasi 2026-12-13 (commit `5514ff1`): T-35/T-36/T-37 `Done`, D-01…D-09 `[x]`, dokumen relevan dibaca, kriteria dapat diuji, dan `git status` kosong.
 
 ### 1.4 Ringkasan Fase & Progres
 
