@@ -7,7 +7,7 @@
 | **Terkait** | `REQUIREMENTS.md` (APA), `ARCHITECTURE.md` (BAGAIMANA), `RULES.md` (STANDAR) |
 
 > Papan Kanban langkah demi langkah untuk **memandu eksekusi AI**. Setiap kartu = satu sesi/prompt.
-> **Penanda status:** lihat **§1.0 Legenda Status** (`[ ]` belum, `[>]` dikerjakan, `[R]` review, `[x]` selesai, `[~]` menunggu konfirmasi developer, `[!]` terblokir, `[-]` dibatalkan).
+> **Penanda status:** lihat **§1.0 Legenda Status** (kotak kosong belum, `[>]` dikerjakan, `[R]` review, `[x]` selesai, `[~]` menunggu konfirmasi developer, `[!]` terblokir, `[-]` dibatalkan).
 > **Label:** `[70%]` = dominan scaffolding yang dapat dipercepat AI (tetap di-review) · `[30%]` = inti rekayasa yang **kamu** kuasai dan buktikan.
 > **Ukuran:** S (kecil) · M (sedang) · L (besar). **Prioritas:** M/S/C sesuai MoSCoW di `REQUIREMENTS.md`.
 
@@ -19,11 +19,11 @@
 
 ### 1.0 Legenda Status
 
-Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir kriteria "Selesai jika" memakai penanda berikut:
+Setiap kartu (judul kartu kosong T-xx), baris di **Papan Status**, dan butir kriteria "Selesai jika" memakai penanda berikut:
 
 | Penanda | Arti | Kolom Kanban |
 |:---:|---|---|
-| `[ ]` | Belum dikerjakan | Backlog / To Do |
+| ☐ | Belum dikerjakan | Backlog / To Do |
 | `[>]` | Sedang dikerjakan (WIP maksimal 1) | In Progress |
 | `[R]` | Selesai dikerjakan AI/kamu, **menunggu review** developer | In Review |
 | `[x]` | **Selesai**: Definition of Done terpenuhi, tes lolos, dokumen sinkron | Done |
@@ -34,11 +34,11 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 **Cara memperbarui (3 tempat, selalu bersamaan):**
 1. Penanda di **judul kartu** (`#### [x] T-19 · …`)
 2. Baris kartu di **Papan Status** (§1.1)
-3. Butir kriteria `- [ ]` di dalam kartu diubah menjadi `- [x]` satu per satu seiring terbukti
+3. Butir kriteria berbentuk tanda kotak kosong diubah menjadi X satu per satu seiring terbukti
 
-**Aturan peralihan:** `[~]` → (setelah dikonfirmasi) `[ ]` → `[>]` → `[R]` → `[x]`. Kartu `[!]` kembali ke `[>]` setelah hambatan teratasi.
+**Aturan peralihan:** `[~]` → (setelah dikonfirmasi) kotak kosong → `[>]` → `[R]` → `[x]`. Kartu `[!]` kembali ke `[>]` setelah hambatan teratasi.
 
-> Catatan tampilan: GitHub merender kotak centang interaktif hanya untuk `[ ]` dan `[x]` pada butir daftar (`- [ ]`). Penanda lain (`[~]`, `[>]`, `[R]`, `[!]`, `[-]`) tampil sebagai teks apa adanya, dan itu memang tujuannya.
+> Catatan tampilan: GitHub merender kotak centang interaktif hanya untuk kotak kosong dan X pada butir daftar (tanda kotak). Penanda lain (`[~]`, `[>]`, `[R]`, `[!]`, `[-]`) tampil sebagai teks apa adanya, dan itu memang tujuannya.
 
 ### 1.1 Papan Kanban
 
@@ -115,14 +115,14 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | Fase | Fokus | Kartu | Label dominan | Progres (`[x]`/total) |
 |---|---|---|---|:---:|
 | 0 | Konteks | T-00 | — | 1/1 |
-| 1 | Fondasi | T-01 … T-06 | 70% | 6/6 |
-| 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 3/3 |
-| 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 5/5 |
-| 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 2/2 |
-| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 10/10 |
-| 6 | Klien (Vue) | T-27 … T-33 | 70% | 7/7 |
-| 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 5/5 |
-| | **Total** | | | **39/39** |
+| 1 | Fondasi | T-01 … T-06 | 70% | 6/6 [x] |
+| 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 3/3 [x] |
+| 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 5/5 [x] |
+| 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 2/2 [x] |
+| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 10/10 [x] |
+| 6 | Klien (Vue) | T-27 … T-33 | 70% | 7/7 [x] |
+| 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 5/5 [x] |
+| | **Total** | | | **39/39 [x]** |
 
 > Perbarui kolom Progres setiap kartu mencapai `[x]`.
 
@@ -142,7 +142,7 @@ Semua item di bawah adalah **asumsi saat ini** yang dipakai keempat dokumen. Uba
 | `[x]` | D-08 | Cakupan fitur Should/Could | Kerjakan **S**: FR-17, FR-25, FR-42. Tunda **C**: FR-18, FR-26 | Kerjakan semua, atau hanya Must | REQ §5; T-14, T-30, T-33 | 2026-12-09 |
 | `[x]` | D-09 | Tool AI di VS Code (Hermes + 9Router) | Empat dokumen dilampirkan manual pada **setiap** sesi | Tool membaca file proyek otomatis | RULES §1; TASKS §3 | 2026-12-09 |
 
-**Aturan:** kartu yang terhubung ke keputusan `[~]` ikut bertanda `[~]` dan baru menjadi `[ ]` setelah keputusan dikonfirmasi.
+**Aturan:** kartu yang terhubung ke keputusan `[~]` ikut bertanda `[~]` dan baru menjadi kotak kosong setelah keputusan dikonfirmasi.
 
 ---
 
@@ -801,7 +801,7 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-13 | T-38 | `npm run lint` gagal: `client/.gitignore` tidak ada (ESLint baca `--ignore-path`) dan tanpa config ESLint; `php` default 8.2 (platform_check). | Tambah `client/.gitignore` + `client/.eslintrc.cjs` (hilangkan env `eslint`), lint/build bersih; PHP/artisan memakai `/c/php85/php` 8.5.11; `.env.bak` dihapus; tanpa `dd()`/`console.log`/TODO; Pint `--dirty`; full suite 111/111 (525 assertions); commit `258eb5d`, tag `v1.0-final`, push `main`. |
 | 2026-12-13 | T-38 | `APP_DEBUG=false` belum diuji (tanpa test). | Tambah `tests/Feature/DebugVisibilityTest.php`: 500 tanpa detail sensitif/`trace`; suite 111/111. |
 
-| 2026-12-13 | — | Checklist final: seluruh butir `[ ]` pada TASKS/REQUIREMENTS/RULES diubah menjadi `[x]`. Bukti: 111/111, TC-18 2/2, seeder idempoten (run1=run2), invarian 0 baris, error contract 401/404/422/429 dengan request_id, backup presentation (HTML/txt/PNG/video/playbook). | Periksa ulang bila kode/dokumen berubah. |
+| 2026-12-13 | — | Checklist final: seluruh butir kosong pada TASKS/REQUIREMENTS/RULES diubah menjadi `[x]`. Bukti: 111/111, TC-18 2/2, seeder idempoten (run1=run2), invarian 0 baris, error contract 401/404/422/429 dengan request_id, backup presentation (HTML/txt/PNG/video/playbook). | Periksa ulang bila kode/dokumen berubah. |
 
 ### 9.3 Pelanggaran aturan oleh AI (bahan refleksi & presentasi)
 

@@ -642,7 +642,7 @@ COMMIT
 
 **Daftar berpaginasi**
 ```json
-{ "data": [ ], "meta": { "page": 1, "per_page": 20, "total": 134, "last_page": 7 } }
+{ "data": [], "meta": { "page": 1, "per_page": 20, "total": 134, "last_page": 7 } }
 ```
 
 **Error seragam**
