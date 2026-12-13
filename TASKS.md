@@ -59,12 +59,12 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | `[x]` | T-08 | Otorisasi: role & kepemilikan | 2 | 30% | M | M | Done |
 | `[x]` | T-09 | Penanganan error, format seragam, Request ID, logging | 2 | 30% | M | M | Done |
 | `[x]` | T-10 | Helper uang (bcmath) | 3 | 30% | S | M | Done |
-| `[R]` | T-11 | Produk: daftar, cari, detail | 3 | 70% | M | M | In Review |
+| `[x]` | T-11 | Produk: daftar, cari, detail | 3 | 70% | M | M | Done |
 | `[x]` | T-12 | Produk (admin): tambah, ubah, (non)aktifkan | 3 | 30% | M | M | Done |
 | `[x]` | T-13 | Stok masuk & riwayat mutasi | 3 | 30% | M | M | Done |
 | `[x]` | T-14 | Penyesuaian stok | 3 | 30% | M | S | Done |
 | `[x]` | T-15 | Checkout versi naif (sengaja rapuh) | 4 | 70% | M | M | Done |
-| `[R]` | T-16 | Riwayat & detail penjualan | 4 | 70% | M | M | In Review |
+| `[x]` | T-16 | Riwayat & detail penjualan | 4 | 70% | M | M | Done |
 | `[x]` | T-17 | Harness tes konkurensi | 5 | 30% | L | M | Done |
 | `[x]` | T-18 | Tulis tes yang gagal terhadap versi naif (TDD) | 5 | 30% | M | M | Done |
 | `[x]` | T-19 | `CheckoutService` all-or-nothing | 5 | 30% | L | M | Done |
@@ -74,7 +74,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | `[x]` | T-23 | Pemeriksa invarian | 5 | 30% | M | M | Done |
 | `[x]` | T-24 | Pesanan online & berebut stok | 5 | 30% | M | M | Done |
 | `[ ]` | T-25 | Uji beban campuran & ketahanan | 5 | 30% | M | M | Backlog |
-| `[ ]` | T-26 | Optimasi query & bukti `EXPLAIN` | 5 | 70% | M | M | Backlog |
+| `[x]` | T-26 | Optimasi query & bukti `EXPLAIN` | 5 | 70% | M | M | Done |
 | `[R]` | T-27 | Kerangka klien | 6 | 70% | M | M | In Review |
 | `[x]` | T-28 | Halaman login | 6 | 70% | S | M | Done |
 | `[x]` | T-29 | POS: daftar & pencarian produk | 6 | 70% | M | M | Done |
@@ -113,12 +113,12 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | 0 | Konteks | T-00 | — | 1/1 |
 | 1 | Fondasi | T-01 … T-06 | 70% | 6/6 |
 | 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 3/3 |
-| 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 3/5 |
-| 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 1/2 |
-| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 8/10 |
+| 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 5/5 |
+| 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 2/2 |
+| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 9/10 |
 | 6 | Klien (Vue) | T-27 … T-33 | 70% | 6/7 |
 | 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 0/5 |
-| | **Total** | | | **29/39** |
+| | **Total** | | | **32/39** |
 
 > Perbarui kolom Progres setiap kartu mencapai `[x]`.
 
@@ -352,14 +352,14 @@ dan jangan mengubah bagian lain.
   - [x] semua tes unit lolos
   - [x] tidak ada float di jalur uang
 
-#### [R] T-11 · Produk: daftar, cari, detail `[70%]` · M · M
+#### [x] T-11 · Produk: daftar, cari, detail `[70%]` · M · M
 - **Bergantung pada:** T-08, T-09
 - **Terkait:** FR-13, FR-14; NFR-05; `ARCHITECTURE.md` §12 (Q1)
 - **Instruksi ke AI:** `GET /products` (search prefix nama/SKU, `only_active`, `low_stock`, paginasi ≤ 100) dan `GET /products/{id}`; kasir hanya melihat produk aktif; `ProductResource`.
 - **Selesai jika:**
   - [x] validasi query (REQ §11) berjalan
   - [x] hasil terurut
-  - [ ] `EXPLAIN` Q1 dicatat
+  - [x] `EXPLAIN` Q1 dicatat — `docs/perf/EXPLAIN.md`: `ref` `idx_products_active_name`, tanpa filesort/ALL.
 
 #### [x] T-12 · Produk (admin): tambah, ubah, (non)aktifkan `[30%]` · M · M
 - **Bergantung pada:** T-11, T-10
@@ -406,14 +406,14 @@ dan jangan mengubah bagian lain.
   - **Fokus review:**
   - [x] versi ini **tidak boleh** dipakai sebagai final; catat di §9.
 
-#### [R] T-16 · Riwayat & detail penjualan `[70%]` · M · M
+#### [x] T-16 · Riwayat & detail penjualan `[70%]` · M · M
 - **Bergantung pada:** T-15, T-08
 - **Terkait:** FR-40, FR-41, FR-42; SEC-06; TC-15; NFR-05
 - **Instruksi ke AI:** `GET /sales` (kasir: miliknya; admin: semua; filter tanggal/kanal), `GET /sales/{id}` dengan `SalePolicy`; eager loading (`with('items.product')`); `SaleResource` (uang sebagai string).
 - **Selesai jika:**
   - [x] tidak ada N+1
   - [x] kasir tidak dapat melihat penjualan kasir lain (TC-15)
-  - [ ] `EXPLAIN` Q2–Q4 dicatat
+  - [x] `EXPLAIN` Q2–Q4 dicatat — `docs/perf/EXPLAIN.md`: Q2 `ref` `transactions_user_id_created_at_index`, Q3 `range` `transactions_created_at_index`, Q4 `ref` unik `sale_items` + `eq_ref` produk; tanpa `ALL`/filesort.
 
 ---
 
@@ -516,19 +516,20 @@ dan jangan mengubah bagian lain.
   - [ ] invarian bersih
   - [ ] simpan log/tangkapan layar
 
-#### [ ] T-26 · Optimasi query & bukti `EXPLAIN` `[70%]` · M · M
+#### [x] T-26 · Optimasi query & bukti `EXPLAIN` `[70%]` · M · M
 - **Bergantung pada:** T-16, T-13
 - **Terkait:** NFR-05; TC-24; `ARCHITECTURE.md` §12
 - **Instruksi ke AI:** jalankan `EXPLAIN` untuk Q1–Q5 pada data ≥ 10.000 baris (seeder besar); periksa indeks terpakai, tanpa filesort/`ALL` yang tidak perlu.
 - **Selesai jika:**
-  - [ ] hasil `EXPLAIN` terdokumentasi (di `README`/catatan)
-  - [ ] perbaikan indeks dibuat lewat **migrasi baru** bila perlu
+  - [x] hasil `EXPLAIN` terdokumentasi — `docs/perf/EXPLAIN.md` + raw `explain-raw.txt`: Q1–Q5 memakai indek, tanpa `ALL`/filesort; data 10.000/10.000/10.000/20.000.
+    - [x] perbaikan indeks dibuat lewat **migrasi baru** bila perlu — tidak perlu: indek yang dipakai ada (`idx_products_active_name`, `transactions_user_id_created_at_index`, `transactions_created_at_index`/`idx_sales_created`, unik `sale_items`, `idx_sm_product_created`); T-35 menyelaraskan nama.
+    - **Bukti:** `php artisan perf:seed` → 10.000/10.000/10.000/20.000; EXPLAIN di `docs/perf/EXPLAIN.md`; full suite 110/110.
 
 ---
 
 ### FASE 6 — Klien (Vue)
 
-#### [ ] T-27 · Kerangka klien `[70%]` · M · M
+#### [R] T-27 · Kerangka klien `[70%]` · M · M
 - **Bergantung pada:** T-03, T-07
 - **Keputusan terkait:** D-06 (penyimpanan token), dikonfirmasi
 - **Terkait:** FR-50, FR-54; `ARCHITECTURE.md` §10
@@ -778,6 +779,7 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-13 | T-22 | `ConcurrencyDeadlockTest` + mode `--deadlock` di `concurrency:run`: 200 pasangan/400 worker, batching per-passangan (50 pasangan/batch) agar [P1,P2] vs [P2,P1] benar-benar bersamaan. Final: ok=400 rejected=0 500=0 new_zero=400 invariants=0 exit 0; full suite 104/104, 348 assertions. Cabang uji per-item (tanpa orderBy/ksort) + retries=1: 200 pasangan → 2/400 request SQLSTATE 40001/1213 deadlock; final (single ORDER BY id FOR UPDATE + ksort, retries=3): 400/400, 500=0, invariants=0, exit 0; full suite 104/104. Catatan: single-query PK tanpa orderBy tidak reproduksi 1213 di MariaDB (lock efektif urutan id), jadi demo memakai cabang uji per-item. | Final: diterima 2026-12-13; bukti 1213 dan pemulihan final sudah diuji. |
 | 2026-12-13 | T-23 | `tools/invariants.sql` (5 query: invarian 1, 2, 3, 4a, 4b) + trait `ChecksInvariants`; `ConcurrencyHarnessTest` dan `ConcurrencyDeadlockTest` memanggil `assertInvariantsClean()` (harness memakai final terakhir sebelum pemeriksa); `InvariantCheckerTest` membuktikan deteksi/pemulihan (stok manual 7 vs ledger 10); `StockConstraintTest` TC-18 (4025 `products_stock_non_negative`, stok tak berubah, update valid tetap jalan). Full suite 107/107, 370 assertions. | Jalankan ulang bila schema/query invarian berubah. |
 | 2026-12-13 | T-24 | `concurrency:worker` diperluas (`--channel`, `--user-email`, `--operation=stock-in`, `--adjust`); `OnlineOrderContentionTest` 3 tes/154 assertions: POS 5 item vs online P4×1 5 iterasi (tepat satu menang, cabang stok benar), stock-in vs checkout 5 iterasi (final 5, mutasi +5/−1), kasir 403; full suite 110/110, 522 assertions. | Jalankan ulang bila logika checkout/worker berubah. |
+| 2026-12-13 | T-26/T-11/T-16 | `LargeDataSeeder` + `perf:seed`: products/sales/sale_items 10.000, stock_movements 20.000; ANALYZE. EXPLAIN Q1–Q5: Q1 `ref` `idx_products_active_name`; Q2/Q3 memakai indek `transactions_*` warisan (`idx_sales_created` juga ada); Q4 unik sale_items + PK produk; Q5 `idx_sm_product_created`; tanpa ALL/filesort. Tidak perlu migrasi indeks baru; `docs/perf/EXPLAIN.md`. T-11/T-16 EXPLAIN dicatat dan Done. | Jalankan ulang bila data/query berubah. |
 
 ### 9.3 Pelanggaran aturan oleh AI (bahan refleksi & presentasi)
 

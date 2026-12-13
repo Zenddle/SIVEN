@@ -1,0 +1,11 @@
+===== Q1 =====
+{"id":1,"select_type":"SIMPLE","table":"products","type":"ref","possible_keys":"products_sku_unique,products_name_index,idx_products_active_name","key":"idx_products_active_name","key_len":"1","ref":"const","rows":"10","Extra":"Using where"}
+===== Q2 =====
+{"id":1,"select_type":"SIMPLE","table":"sales","type":"ref","possible_keys":"transactions_user_id_created_at_index","key":"transactions_user_id_created_at_index","key_len":"8","ref":"const","rows":"1","Extra":"Using where"}
+===== Q3 =====
+{"id":1,"select_type":"SIMPLE","table":"sales","type":"range","possible_keys":"transactions_created_at_index,idx_sales_created","key":"transactions_created_at_index","key_len":"5","ref":null,"rows":"1","Extra":"Using where"}
+===== Q4 =====
+{"id":1,"select_type":"SIMPLE","table":"si","type":"ref","possible_keys":"transaction_items_transaction_id_product_id_unique,idx_sale_items_product","key":"transaction_items_transaction_id_product_id_unique","key_len":"8","ref":"const","rows":"1","Extra":""}
+{"id":1,"select_type":"SIMPLE","table":"p","type":"eq_ref","possible_keys":"PRIMARY","key":"PRIMARY","key_len":"8","ref":"koperasi.si.product_id","rows":"1","Extra":""}
+===== Q5 =====
+{"id":1,"select_type":"SIMPLE","table":"stock_movements","type":"ref","possible_keys":"idx_sm_product_created","key":"idx_sm_product_created","key_len":"8","ref":"const","rows":"1","Extra":"Using where"}
