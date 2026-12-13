@@ -194,84 +194,97 @@ erDiagram
 > Referensi untuk memverifikasi hasil migrasi Laravel. Constraint `CHECK` ditambahkan lewat `DB::statement` di migrasi jika builder tidak mendukungnya.
 
 ```sql
+-- DDL aktual (SHOW CREATE TABLE, MariaDB 10.4.32) pada T-35.
+-- Kolom Laravel default (email_verified_at, remember_token, timestamps) dan
+-- nama constraint/index eksplisit ikut dicantumkan; prefix transactions_*
+-- dan transaction_items_* adalah warisan migrasi awal (fungsi tidak berubah).
 CREATE TABLE users (
-  id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  name       VARCHAR(100) NOT NULL,
-  email      VARCHAR(150) NOT NULL,
-  password   VARCHAR(255) NOT NULL,
-  role       ENUM('admin','cashier') NOT NULL,
-  created_at TIMESTAMP NULL,
-  updated_at TIMESTAMP NULL,
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  email_verified_at TIMESTAMP NULL DEFAULT NULL,
+  password VARCHAR(255) NOT NULL,
+  role ENUM('admin','kasir') NOT NULL DEFAULT 'kasir',
+  remember_token VARCHAR(100) DEFAULT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_users_email (email)
+  UNIQUE KEY users_email_unique (email),
+  KEY users_role_index (role)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE products (
-  id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  sku        VARCHAR(50) NOT NULL,
-  name       VARCHAR(150) NOT NULL,
-  price      DECIMAL(12,2) NOT NULL,
-  stock      INT NOT NULL DEFAULT 0,
-  is_active  TINYINT(1) NOT NULL DEFAULT 1,
-  created_at TIMESTAMP NULL,
-  updated_at TIMESTAMP NULL,
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  sku VARCHAR(50) NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  price DECIMAL(12,2) NOT NULL,
+  stock INT NOT NULL DEFAULT 0,
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_products_sku (sku),
+  UNIQUE KEY products_sku_unique (sku),
+  KEY products_name_index (name),
   KEY idx_products_active_name (is_active, name),
-  CONSTRAINT chk_products_stock CHECK (stock >= 0),
+  CONSTRAINT products_stock_non_negative CHECK (stock >= 0),
   CONSTRAINT chk_products_price CHECK (price >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE sales (
-  id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  invoice_no   VARCHAR(30) NULL,
-  user_id      BIGINT UNSIGNED NOT NULL,
-  channel      ENUM('pos','online') NOT NULL,
-  total_amount DECIMAL(18,2) NOT NULL,
-  created_at   TIMESTAMP NULL,
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  total_amount DECIMAL(14,2) NOT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
+  user_id BIGINT UNSIGNED NOT NULL,
+  channel ENUM('pos','online') NOT NULL DEFAULT 'pos',
+  invoice_no VARCHAR(255) DEFAULT NULL,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_sales_invoice (invoice_no),
-  KEY idx_sales_user_created (user_id, created_at),
-  KEY idx_sales_channel_created (channel, created_at),
+  UNIQUE KEY transactions_invoice_no_unique (invoice_no),
+  KEY transactions_created_at_index (created_at),
+  KEY transactions_user_id_created_at_index (user_id, created_at),
+  KEY transactions_channel_created_at_index (channel, created_at),
   KEY idx_sales_created (created_at),
-  CONSTRAINT fk_sales_user FOREIGN KEY (user_id) REFERENCES users (id),
+  CONSTRAINT transactions_user_id_foreign FOREIGN KEY (user_id) REFERENCES users (id),
   CONSTRAINT chk_sales_total CHECK (total_amount >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE sale_items (
-  id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  sale_id    BIGINT UNSIGNED NOT NULL,
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  sale_id BIGINT UNSIGNED NOT NULL,
   product_id BIGINT UNSIGNED NOT NULL,
-  quantity   INT NOT NULL,
-  unit_price DECIMAL(12,2) NOT NULL,
-  subtotal   DECIMAL(18,2) NOT NULL,
+  unit_price DECIMAL(18,2) NOT NULL,
+  quantity INT UNSIGNED NOT NULL,
+  subtotal DECIMAL(14,2) NOT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
+  updated_at TIMESTAMP NULL DEFAULT NULL,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_sale_items_sale_product (sale_id, product_id),
+  UNIQUE KEY transaction_items_sale_id_product_id_unique (sale_id, product_id),
   KEY idx_sale_items_product (product_id),
-  CONSTRAINT fk_si_sale    FOREIGN KEY (sale_id)    REFERENCES sales (id),
-  CONSTRAINT fk_si_product FOREIGN KEY (product_id) REFERENCES products (id),
-  CONSTRAINT chk_si_qty      CHECK (quantity > 0),
-  CONSTRAINT chk_si_subtotal CHECK (subtotal = quantity * unit_price)
+  CONSTRAINT transaction_items_product_id_foreign FOREIGN KEY (product_id) REFERENCES products (id),
+  CONSTRAINT transaction_items_sale_id_foreign FOREIGN KEY (sale_id) REFERENCES sales (id) ON DELETE CASCADE,
+  CONSTRAINT chk_si_subtotal CHECK (subtotal = quantity * unit_price),
+  CONSTRAINT chk_si_qty CHECK (quantity > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE stock_movements (
-  id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  product_id      BIGINT UNSIGNED NOT NULL,
-  sale_id         BIGINT UNSIGNED NULL,
-  type            ENUM('initial','restock','sale','adjustment') NOT NULL,
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  product_id BIGINT UNSIGNED NOT NULL,
+  sale_id BIGINT UNSIGNED DEFAULT NULL,
+  type ENUM('initial','restock','sale','adjustment') NOT NULL,
   quantity_change INT NOT NULL,
-  stock_after     INT NOT NULL,
-  note            VARCHAR(255) NULL,
-  created_by      BIGINT UNSIGNED NOT NULL,
-  created_at      TIMESTAMP NULL,
+  stock_after INT NOT NULL,
+  note VARCHAR(255) DEFAULT NULL,
+  created_by BIGINT UNSIGNED NOT NULL,
+  created_at TIMESTAMP NULL DEFAULT NULL,
   PRIMARY KEY (id),
+  KEY stock_movements_created_by_foreign (created_by),
   KEY idx_sm_product_created (product_id, created_at, id),
   KEY idx_sm_sale (sale_id),
-  CONSTRAINT fk_sm_product FOREIGN KEY (product_id) REFERENCES products (id),
-  CONSTRAINT fk_sm_sale    FOREIGN KEY (sale_id)    REFERENCES sales (id),
-  CONSTRAINT fk_sm_user    FOREIGN KEY (created_by) REFERENCES users (id),
+  CONSTRAINT stock_movements_created_by_foreign FOREIGN KEY (created_by) REFERENCES users (id),
+  CONSTRAINT stock_movements_product_id_foreign FOREIGN KEY (product_id) REFERENCES products (id),
+  CONSTRAINT stock_movements_sale_id_foreign FOREIGN KEY (sale_id) REFERENCES sales (id),
   CONSTRAINT chk_sm_change CHECK (quantity_change <> 0),
-  CONSTRAINT chk_sm_after  CHECK (stock_after >= 0),
+  CONSTRAINT chk_sm_after CHECK (stock_after >= 0),
   CONSTRAINT chk_sm_sale_ref CHECK (
     (type = 'sale' AND sale_id IS NOT NULL) OR (type <> 'sale' AND sale_id IS NULL)
   ),
@@ -285,14 +298,14 @@ CREATE TABLE stock_movements (
 
 ### 4.4 Indeks dan alasannya
 
-| Indeks | Melayani query |
+| Indeks (aktual) | Melayani query |
 |---|---|
-| `uq_products_sku` | Keunikan SKU, pencarian SKU |
-| `idx_products_active_name (is_active, name)` | Daftar/pencarian produk aktif terurut nama |
-| `uq_sales_invoice` | Keunikan invoice |
-| `idx_sales_user_created (user_id, created_at)` | Riwayat kasir, terurut waktu |
-| `idx_sales_channel_created`, `idx_sales_created` | Filter admin berdasarkan kanal/rentang tanggal |
-| `uq_sale_items_sale_product` | Detail penjualan + pencegah duplikat baris |
+| `products_sku_unique` | Keunikan SKU, pencarian SKU |
+| `idx_products_active_name (is_active, name)` | Daftar/pencarian produk aktif terurut nama; `products_name_index` (name) adalah indek tambahan dari migrasi awal, tidak dipakai sebagai kunci utama |
+| `transactions_invoice_no_unique` | Keunikan invoice |
+| `transactions_user_id_created_at_index (user_id, created_at)` | Riwayat kasir, terurut waktu |
+| `transactions_channel_created_at_index`, `transactions_created_at_index`, `idx_sales_created` | Filter admin berdasarkan kanal/rentang tanggal (dua indek `created_at` kemunginan; optimizer memilih yang lebih murah) |
+| `transaction_items_sale_id_product_id_unique` | Detail penjualan + pencegah duplikat baris |
 | `idx_sale_items_product` | Lacak penjualan per produk, FK |
 | `idx_sm_product_created (product_id, created_at, id)` | Riwayat mutasi per produk terurut tanpa filesort |
 | `idx_sm_sale` | Cocokkan mutasi dengan penjualan (invarian 4) |
@@ -340,48 +353,50 @@ WHERE i.id IS NULL;
 ### 5.1 Struktur folder repositori
 
 ```
-smart-koperasi-system/
-├── client/                         # Vue 3 (Tier 1)
+smart-koperasi-system/            # root Laravel (API) + client
+├── app/
+│   ├── Console/Commands/         # ConcurrencyRunCommand, ConcurrencyWorkerCommand, PerfSeedCommand
+│   ├── Enums/                    # UserRole, TransactionStatus
+│   ├── Exceptions/               # CheckoutRejectedException, InsufficientStockException, ProductInUseException, StockLimitExceededException, StockWouldBeNegativeException
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── Api/V1/           # AuthController, ProductController, SaleController, NaiveCheckoutController
+│   │   │   └── Admin/            # DashboardController, ProductController (legacy)
+│   │   ├── Middleware/           # EnsureRole, EnsureUserIsAdmin, EnsureUserIsCashier, RequestId
+│   │   ├── Requests/             # FormRequest per endpoint
+│   │   └── Resources/            # ProductResource, SaleResource, SaleItemResource, StockMovementResource
+│   ├── Models/                   # User, Product, Sale, SaleItem, StockMovement
+│   ├── Policies/                 # SalePolicy
+│   ├── Services/                 # CheckoutService, DashboardService, NaiveCheckoutService, ProductService, StockService
+│   ├── Support/                  # Money (bcmath)
+│   └── Providers/
+├── config/koperasi.php           # konstanta bisnis (max_*, retry, threshold)
+├── database/
+│   ├── migrations/, factories/, seeders/
+├── routes/api.php                # API publichilang: /api/v1/*
+├── tests/
+│   ├── Unit/, Feature/           # TC-01…TC-25, security, invariant, constraint
+│   └── load/                     # mixed.js (k6), proxy.cjs (round-robin multi-worker)
+├── tools/
+│   └── concurrency/              # README.md, invariants.sql, deadlock_http_client.php
+├── client/                       # Vue 3 + TypeScript + Vite
 │   ├── src/
-│   │   ├── views/                  # LoginView, PosView, SalesView, SaleDetailView, admin/*
-│   │   ├── components/             # ProductList, CartPanel, CartItemRow, CheckoutResult, ErrorBanner
-│   │   ├── stores/                 # auth.js, cart.js
-│   │   ├── services/               # api.js (axios instance), authService, productService, saleService
-│   │   ├── router/                 # index.js (guard login + role)
-│   │   └── utils/                  # money.js, errorMapper.js
-│   └── .env.example
-├── server/                         # Laravel (Tier 2)
-│   ├── app/
-│   │   ├── Http/
-│   │   │   ├── Controllers/        # AuthController, ProductController, StockController, SaleController, OnlineOrderController
-│   │   │   ├── Requests/           # FormRequest per endpoint
-│   │   │   ├── Resources/          # API Resource: bentuk respons
-│   │   │   └── Middleware/         # EnsureRole, RequestId
-│   │   ├── Models/                 # User, Product, Sale, SaleItem, StockMovement
-│   │   ├── Policies/               # SalePolicy
-│   │   ├── Services/               # CheckoutService, StockService
-│   │   ├── Exceptions/             # CheckoutRejectedException, StockWouldBeNegativeException, Handler mapping
-│   │   └── Support/                # Money (bcmath helper), InvoiceNumber
-│   ├── config/koperasi.php         # konstanta bisnis (MAX_*, retry, threshold)
-│   ├── database/
-│   │   ├── migrations/
-│   │   ├── factories/
-│   │   └── seeders/
-│   ├── routes/api.php
-│   ├── tests/
-│   │   ├── Unit/
-│   │   ├── Feature/
-│   │   ├── Security/
-│   │   └── Concurrency/            # tes paralel + pemeriksa invarian
-│   └── .env.example
-├── tools/                          # skrip beban (k6/autocannon), invariants.sql
-├── REQUIREMENTS.md
-├── ARCHITECTURE.md
-├── RULES.md
-├── TASKS.md
-├── README.md
+│   │   ├── api/client.ts         # axios + interceptor token/401
+│   │   ├── layouts/MainLayout.vue
+│   │   ├── router/index.ts       # guard login/role
+│   │   ├── stores/               # auth, cart, catalog, sales (Pinia)
+│   │   ├── utils/                # errorMapper.ts, money.ts
+│   │   ├── views/                # LoginView, POSView, SalesHistoryView, ForbiddenView, admin/*
+│   │   └── style.css
+│   ├── package.json, vite.config.ts, tsconfig.json
+├── docs/
+│   ├── load/T-25.md              # bukti uji beban k6
+│   └── perf/EXPLAIN.md, explain-raw.txt
+├── README.md, REQUIREMENTS.md, ARCHITECTURE.md, RULES.md, TASKS.md
 └── .gitignore
 ```
+
+Catatan: root juga memuat scaffold React lama (`resources/js`, `vite.config.js`, `package.json`) yang tidak dipakai oleh klien Vue; `npm run build` root tetap berjalan untuk kompatibilitas, tetapi alur uji/demo memakai `client/` (Vue 3).
 
 ### 5.2 Pembagian peran (MVC + Service)
 
@@ -731,29 +746,31 @@ sequenceDiagram
 
 ## 9. Kontrak REST API
 
-Prefiks `/api`. Auth: `Authorization: Bearer <token>`. Semua request/respons `application/json`.
-Throttle: login 5/menit (email+IP); endpoint lain 120/menit per pengguna (nilai dari konfigurasi).
+Semua path di bawah diawali `/api/v1` (termasuk `/api/v1/login`, `/api/v1/logout`).
+Auth: `Authorization: Bearer <token>`. Semua request/respons `application/json`.
+Throttle: login 5/menit per email+IP (SEC-04, hardcode di `AuthController`);
+tidak ada throttle global pada endpoint API lain.
 
 ### 9.1 Matriks endpoint & otorisasi
 
 | Method | Endpoint | Tamu | Kasir | Admin | Keterangan |
 |---|---|:---:|:---:|:---:|---|
-| POST | `/auth/login` | ✓ | ✓ | ✓ | Login → token ber-expiry |
-| POST | `/auth/logout` | ✗ | ✓ | ✓ | Cabut token saat ini |
-| GET | `/me` | ✗ | ✓ | ✓ | Profil sendiri |
-| GET | `/products` | ✗ | ✓ | ✓ | Daftar/cari; kasir hanya melihat produk aktif |
-| GET | `/products/{id}` | ✗ | ✓ | ✓ | Detail |
-| POST | `/products` | ✗ | ✗ | ✓ | Tambah produk (+ mutasi `initial`) |
-| PUT | `/products/{id}` | ✗ | ✗ | ✓ | Ubah sku/nama/harga (**bukan stok**) |
-| PATCH | `/products/{id}/deactivate` | ✗ | ✗ | ✓ | Nonaktifkan |
-| PATCH | `/products/{id}/activate` | ✗ | ✗ | ✓ | Aktifkan |
-| POST | `/products/{id}/stock-in` | ✗ | ✗ | ✓ | Stok masuk |
-| POST | `/products/{id}/stock-adjustments` | ✗ | ✗ | ✓ | Penyesuaian stok (S) |
-| GET | `/products/{id}/stock-movements` | ✗ | ✗ | ✓ | Riwayat mutasi |
-| POST | `/sales` | ✗ | ✓ | ✓ | **Checkout POS** (`channel = pos`) |
-| POST | `/online-orders` | ✗ | ✗ | ✓ | **Simulasi pesanan online** (`channel = online`) |
-| GET | `/sales` | ✗ | ✓ (miliknya) | ✓ (semua) | Riwayat; filter tanggal/kanal |
-| GET | `/sales/{id}` | ✗ | ✓ (miliknya) | ✓ | Detail penjualan |
+| POST | `/api/v1/login` | ✓ | ✓ | ✓ | Login → token ber-expiry |
+| POST | `/api/v1/logout` | ✗ | ✓ | ✓ | Cabut token saat ini |
+| GET | `/api/v1/me` | ✗ | ✓ | ✓ | Profil sendiri |
+| GET | `/api/v1/products` | ✗ | ✓ | ✓ | Daftar/cari; kasir hanya melihat produk aktif |
+| GET | `/api/v1/products/{id}` | ✗ | ✓ | ✓ | Detail |
+| POST | `/api/v1/products` | ✗ | ✗ | ✓ | Tambah produk (+ mutasi `initial`) |
+| PUT | `/api/v1/products/{id}` | ✗ | ✗ | ✓ | Ubah sku/nama/harga (**bukan stok**) |
+| PATCH | `/api/v1/products/{id}/deactivate` | ✗ | ✗ | ✓ | Nonaktifkan |
+| PATCH | `/api/v1/products/{id}/activate` | ✗ | ✗ | ✓ | Aktifkan |
+| POST | `/api/v1/products/{id}/stock-in` | ✗ | ✗ | ✓ | Stok masuk |
+| POST | `/api/v1/products/{id}/stock-adjustments` | ✗ | ✗ | ✓ | Penyesuaian stok (S) |
+| GET | `/api/v1/products/{id}/stock-movements` | ✗ | ✗ | ✓ | Riwayat mutasi |
+| POST | `/api/v1/sales` | ✗ | ✓ | ✓ | **Checkout POS** (`channel = pos`) |
+| POST | `/api/v1/online-orders` | ✗ | ✗ | ✓ | **Simulasi pesanan online** (`channel = online`) |
+| GET | `/api/v1/sales` | ✗ | ✓ (miliknya) | ✓ (semua) | Riwayat; filter tanggal/kanal |
+| GET | `/api/v1/sales/{id}` | ✗ | ✓ (miliknya) | ✓ | Detail penjualan |
 
 ### 9.2 Kontrak endpoint utama
 
@@ -813,6 +830,14 @@ Throttle: login 5/menit (email+IP); endpoint lain 120/menit per pengguna (nilai 
 - Waktu dalam ISO 8601 UTC.
 - Respons **tidak pernah** memuat `password`, `remember_token`, atau detail internal.
 - Perubahan kontrak ⇒ perbarui bagian ini dan tes terkait.
+
+### 9.4 Endpoint admin legacy (tidak dipakai klien Vue)
+Sisa rute dari scaffold awal, di bawah `/admin/api`, hanya bisa diakses admin:
+`GET /admin/api/dashboard`; `POST|PUT|DELETE /admin/api/products/{product}`;
+`POST /admin/api/products/{product}/restock`. Klien Vue (T-27…T-33) memakai
+`/api/v1/products` dan `/api/v1/products/{id}/stock-in`; endpoint legacy tidak
+mencakup penyesuaian stok/riwayat mutasi dan tidak dipakai. Dokumentasikan agar
+tidak salah paham; pertimbangkan penghapusan pada T-38 bila memang tidak diperlukan.
 
 ---
 
@@ -1001,12 +1026,12 @@ export default function () {
 | `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | `koperasi`, … | Database uji terpisah: `koperasi_test` |
 | `SANCTUM_EXPIRATION` | `480` | Menit (8 jam) |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | |
-| `LOGIN_THROTTLE_PER_MINUTE` | `5` | Naikkan di `.env.testing` |
-| `API_THROTTLE_PER_MINUTE` | `120` | Naikkan di `.env.testing` |
-| `CHECKOUT_DEADLOCK_RETRIES` | `3` | |
-| `LOW_STOCK_THRESHOLD` | `5` | FR-18 |
+| `CHECKOUT_DEADLOCK_RETRIES` | `3` | Konstanta `config/koperasi.php` (bukan env) |
+| `LOW_STOCK_THRESHOLD` | `10` | Konstanta `config/koperasi.php` (FR-18) |
 
 **`config/koperasi.php`:** `max_cart_lines=50`, `max_qty_per_line=10000`, `max_page_size=100`, `max_stock=2000000000`, `deadlock_retries`, `low_stock_threshold`. Tidak ada angka ajaib di kode.
+
+Catatan: nilai koperasi dibaca dari `config/koperasi.php` (constant), bukan dari `.env`; hanya `SANCTUM_EXPIRATION` yang mengikuti env (default Sanctum 480 menit). Login throttle 5/menit hardcode (SEC-04) dan tidak ada throttle global pada endpoint API.
 
 ### 14.2 Variabel klien
 `VITE_API_BASE_URL=http://localhost:8000/api`

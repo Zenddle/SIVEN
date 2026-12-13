@@ -1,0 +1,95 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: tests/load/mixed.js
+        output: -
+
+     scenarios: (100.00%) 3 scenarios, 25 max VUs, 3m30s max duration (incl. graceful stop):
+              * checkout_mixed: 120 iterations shared among 10 VUs (maxDuration: 3m0s, exec: checkoutMixed, gracefulStop: 30s)
+              * product_read: 60 iterations shared among 10 VUs (maxDuration: 3m0s, exec: productRead, gracefulStop: 30s)
+              * stock_in: 40 iterations shared among 5 VUs (maxDuration: 3m0s, exec: stockIn, gracefulStop: 30s)
+
+
+Run              [ 100% ] setup()
+checkout_mixed   [   0% ]
+product_read     [   0% ]
+stock_in         [   0% ]
+
+Run              [ 100% ] setup()
+checkout_mixed   [   0% ]
+product_read     [   0% ]
+stock_in         [   0% ]
+
+running (0m03.0s), 25/25 VUs, 23 complete and 0 interrupted iterations
+checkout_mixed   [   7% ] 10 VUs  0m00.8s/3m0s  008/120 shared iters
+product_read     [  17% ] 10 VUs  0m00.8s/3m0s  10/60 shared iters
+stock_in         [  12% ] 5 VUs   0m00.8s/3m0s  05/40 shared iters
+
+running (0m04.0s), 25/25 VUs, 56 complete and 0 interrupted iterations
+checkout_mixed   [  18% ] 10 VUs  0m01.8s/3m0s  021/120 shared iters
+product_read     [  38% ] 10 VUs  0m01.8s/3m0s  23/60 shared iters
+stock_in         [  30% ] 5 VUs   0m01.8s/3m0s  12/40 shared iters
+
+running (0m05.0s), 25/25 VUs, 90 complete and 0 interrupted iterations
+checkout_mixed   [  28% ] 10 VUs  0m02.8s/3m0s  034/120 shared iters
+product_read     [  60% ] 10 VUs  0m02.8s/3m0s  36/60 shared iters
+stock_in         [  50% ] 5 VUs   0m02.8s/3m0s  20/40 shared iters
+
+running (0m06.0s), 24/25 VUs, 124 complete and 0 interrupted iterations
+checkout_mixed   [  38% ] 10 VUs  0m03.8s/3m0s  046/120 shared iters
+product_read     [  85% ] 10 VUs  0m03.8s/3m0s  51/60 shared iters
+stock_in         [  68% ] 5 VUs   0m03.8s/3m0s  27/40 shared iters
+
+running (0m07.0s), 15/25 VUs, 156 complete and 0 interrupted iterations
+checkout_mixed   [  52% ] 10 VUs  0m04.8s/3m0s  063/120 shared iters
+product_read   ✓ [ 100% ] 10 VUs  0m04.5s/3m0s  60/60 shared iters
+stock_in         [  82% ] 5 VUs   0m04.8s/3m0s  33/40 shared iters
+
+running (0m08.0s), 10/25 VUs, 183 complete and 0 interrupted iterations
+checkout_mixed   [  69% ] 10 VUs  0m05.8s/3m0s  083/120 shared iters
+product_read   ✓ [ 100% ] 10 VUs  0m04.5s/3m0s  60/60 shared iters
+stock_in       ✓ [ 100% ] 5 VUs   0m05.5s/3m0s  40/40 shared iters
+
+running (0m09.0s), 08/25 VUs, 212 complete and 0 interrupted iterations
+checkout_mixed   [  93% ] 10 VUs  0m06.8s/3m0s  112/120 shared iters
+product_read   ✓ [ 100% ] 10 VUs  0m04.5s/3m0s  60/60 shared iters
+stock_in       ✓ [ 100% ] 5 VUs   0m05.5s/3m0s  40/40 shared iters
+
+     ✓ products 200
+     ✓ tidak 5xx
+     ✓ stock-in 200/201
+     ✓ checkout 201/409
+
+   ✓ checkout_201...................: 120     12.621462/s
+     checks.........................: 100.00% 440 out of 440
+     data_received..................: 300 kB  32 kB/s
+     data_sent......................: 64 kB   6.7 kB/s
+     http_req_blocked...............: avg=1.91ms   min=0s       med=1.7ms    max=16.5ms  p(90)=3.04ms   p(95)=3.73ms  
+     http_req_connecting............: avg=1.63ms   min=0s       med=1.4ms    max=16.5ms  p(90)=2.62ms   p(95)=3.29ms  
+   ✓ http_req_duration..............: avg=624.82ms min=124.7ms  med=697.52ms max=1.16s   p(90)=809.88ms p(95)=828.08ms
+       { expected_response:true }...: avg=624.82ms min=124.7ms  med=697.52ms max=1.16s   p(90)=809.88ms p(95)=828.08ms
+     http_req_failed................: 0.00%   0 out of 222
+     http_req_receiving.............: avg=5.34ms   min=0s       med=4.92ms   max=50.66ms p(90)=8.03ms   p(95)=10.11ms 
+     http_req_sending...............: avg=158.13µs min=0s       med=0s       max=2.38ms  p(90)=578.54µs p(95)=746.95µs
+     http_req_tls_handshaking.......: avg=0s       min=0s       med=0s       max=0s      p(90)=0s       p(95)=0s      
+     http_req_waiting...............: avg=619.32ms min=120.1ms  med=692.2ms  max=1.15s   p(90)=804.71ms p(95)=818.66ms
+     http_reqs......................: 222     23.349704/s
+     iteration_duration.............: avg=622.94ms min=126.01ms med=697.3ms  max=870.4ms p(90)=810.02ms p(95)=822.79ms
+     iterations.....................: 220     23.139346/s
+   ✓ products_200...................: 60      6.310731/s
+   ✓ server_error_5xx...............: 0       0/s
+   ✓ stock_in_ok....................: 40      4.207154/s
+   ✓ unexpected_status..............: 0       0/s
+     vus............................: 8       min=0          max=25
+     vus_max........................: 25      min=25         max=25
+
+
+running (0m09.5s), 00/25 VUs, 220 complete and 0 interrupted iterations
+checkout_mixed ✓ [ 100% ] 10 VUs  0m07.3s/3m0s  120/120 shared iters
+product_read   ✓ [ 100% ] 10 VUs  0m04.5s/3m0s  60/60 shared iters
+stock_in       ✓ [ 100% ] 5 VUs   0m05.5s/3m0s  40/40 shared iters

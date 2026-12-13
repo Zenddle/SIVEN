@@ -33,5 +33,9 @@ naive:   contention 201=5 409=11 500=4 stock=0 sales=20 items=5 | atomicity 409=
 HARNESS VALID: final benar dan naif gagal all-or-nothing.
 ```
 
-Catatan: ini opsi A (proses paralel ke service, bukan HTTP multi-worker/k6).
-Opsi B (k6/HTTP multi-worker) belum diterapkan; lihat T-25.
+Catatan: opsi A (proses paralel ke service, bukan HTTP multi-worker/k6) untuk bukti
+deadlock 1213 dan atomicity. Opsi B (HTTP multi-worker/k6) sudah diterapkan untuk
+T-25 — lihat `docs/load/T-25.md` dan `tests/load/mixed.js`: 4 worker `php artisan serve`
+(8081–8084) + proxy round-robin (`PORT=8090 node tests/load/proxy.cjs`), lalu k6
+220 request campuran (120 checkout, 40 stock-in, 60 baca produk) → 0 error 5xx,
+invarian 0 baris, `Threads_connected` 1 pasca-beban.

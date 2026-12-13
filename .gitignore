@@ -16,7 +16,6 @@
 /auth.json
 /node_modules
 /client/node_modules
-/client/package-lock.json
 /dist
 /public/build
 /public/fonts-manifest.dev.json
@@ -29,3 +28,5 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+/client/dist

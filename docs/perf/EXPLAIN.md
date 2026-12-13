@@ -31,7 +31,7 @@ Tidak ada `type=ALL` pada tabel besar untuk Q2–Q5 dan tidak ada `Using filesor
 
 ## Keputusan
 
-Tidak ada migrasi indeks baru: kapasitas yang diharapkan sudah ada dan terpakai. Nama beberapa indek masih warisan migration (`transactions_*`, `transaction_items_*`); rename/duplikasi indeks bukan kebutuhan performa dan tidak dilakukan pada T-26. T-35 akan menyelaraskan nama di dokumentasi.
+Tidak ada migrasi indeks baru: kapasitas yang diharapkan sudah ada dan terpakai. Nama beberapa indek masih warisan migration (`transactions_*`, `transaction_items_*`); rename/duplikasi indeks bukan kebutuhan performa dan tidak dilakukan pada T-26. T-35 menyelaraskan nama di dokumentasi (DDL §4.3 dan indeks §4.4 mengacu nama aktual).
 
 ## Reproduce
 

@@ -42,7 +42,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 
 | 📥 Backlog | 📋 To Do | 🔧 In Progress | 🔍 In Review | ✅ Done |
 |---|---|---|---|---|
-| T-11 … T-38 | — | — | T-11, T-16, T-27 | T-00 … T-21, T-28 … T-33 |
+| T-35 … T-38 | — | — | — | T-00 … T-21, T-24 … T-34 |
 
 **Papan Status per kartu** (perbarui setiap kartu berpindah; riwayat perpindahan di §9.1):
 
@@ -73,17 +73,17 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | `[x]` | T-22 | Uji deadlock (EC-04) | 5 | 30% | M | M | Done |
 | `[x]` | T-23 | Pemeriksa invarian | 5 | 30% | M | M | Done |
 | `[x]` | T-24 | Pesanan online & berebut stok | 5 | 30% | M | M | Done |
-| `[ ]` | T-25 | Uji beban campuran & ketahanan | 5 | 30% | M | M | Backlog |
+| `[x]` | T-25 | Uji beban campuran & ketahanan | 5 | 30% | M | M | Done |
 | `[x]` | T-26 | Optimasi query & bukti `EXPLAIN` | 5 | 70% | M | M | Done |
-| `[R]` | T-27 | Kerangka klien | 6 | 70% | M | M | In Review |
+| `[x]` | T-27 | Kerangka klien | 6 | 70% | M | M | Done |
 | `[x]` | T-28 | Halaman login | 6 | 70% | S | M | Done |
 | `[x]` | T-29 | POS: daftar & pencarian produk | 6 | 70% | M | M | Done |
 | `[x]` | T-30 | Store keranjang & panel keranjang | 6 | 70% | M | M | Done |
 | `[x]` | T-31 | UX checkout (sukses & semua kegagalan) | 6 | 30% | M | M | Done |
 | `[x]` | T-32 | Riwayat penjualan (UI) | 6 | 70% | M | M | Done |
 | `[x]` | T-33 | UI admin | 6 | 70% | L | M | Done |
-| `[ ]` | T-34 | Integrasi & validasi end-to-end | 7 | campuran | L | M | Backlog |
-| `[ ]` | T-35 | Sinkronisasi dokumen dengan kode | 7 | — | M | M | Backlog |
+| `[x]` | T-34 | Integrasi & validasi end-to-end | 7 | campuran | L | M | Done |
+| `[x]` | T-35 | Sinkronisasi dokumen dengan kode | 7 | — | M | M | Done |
 | `[ ]` | T-36 | README lengkap | 7 | 70% | M | M | Backlog |
 | `[ ]` | T-37 | Persiapan & latihan presentasi | 7 | 30% | M | M | Backlog |
 | `[ ]` | T-38 | Pembersihan akhir & rilis | 7 | — | S | M | Backlog |
@@ -115,10 +115,10 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 3/3 |
 | 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 5/5 |
 | 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 2/2 |
-| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 9/10 |
-| 6 | Klien (Vue) | T-27 … T-33 | 70% | 6/7 |
-| 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 0/5 |
-| | **Total** | | | **32/39** |
+| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 10/10 |
+| 6 | Klien (Vue) | T-27 … T-33 | 70% | 7/7 |
+| 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 2/5 |
+| | **Total** | | | **36/39** |
 
 > Perbarui kolom Progres setiap kartu mencapai `[x]`.
 
@@ -505,16 +505,16 @@ dan jangan mengubah bagian lain.
   - [x] kasir → 403 pada endpoint ini — `test_cashier_cannot_create_online_order` plus test admin-only yang ada.
   - **Bukti:** `concurrency:worker` memperluas `--channel`, `--user-email`, `--operation=stock-in`, `--adjust`; full suite 110/110, 522 assertions.
 
-#### [ ] T-25 · Uji beban campuran & ketahanan `[30%]` · M · M
+#### [x] T-25 · Uji beban campuran & ketahanan `[30%]` · M · M
 - **Bergantung pada:** T-20, T-22, T-24
 - **Terkait:** NFR-06; TC-23
 - **Instruksi ke AI:** skenario beban ≥ 200 request campuran (checkout beragam keranjang, stok masuk, baca produk) lewat k6 ke server multi-worker.
 - **Selesai jika:**
-  - [ ] **nol 500**
-  - [ ] server responsif
-  - [ ] tidak ada koneksi bocor
-  - [ ] invarian bersih
-  - [ ] simpan log/tangkapan layar
+  - [x] **nol 500** — `server_error_5xx = 0`, `unexpected_status = 0` (222 request)
+  - [x] server responsif — p95 1.03 s di bawah beban; pasca-beban `GET /products` 200/117 ms
+  - [x] tidak ada koneksi bocor — `Threads_connected = 1` (max 151) setelah beban
+  - [x] invarian bersih — `tools/invariants.sql` 5 query → 0 baris
+  - [x] simpan log/tangkapan layar — `docs/load/T-25.md`, `t25-summary.json`, `t25-run.txt`
 
 #### [x] T-26 · Optimasi query & bukti `EXPLAIN` `[70%]` · M · M
 - **Bergantung pada:** T-16, T-13
@@ -522,14 +522,14 @@ dan jangan mengubah bagian lain.
 - **Instruksi ke AI:** jalankan `EXPLAIN` untuk Q1–Q5 pada data ≥ 10.000 baris (seeder besar); periksa indeks terpakai, tanpa filesort/`ALL` yang tidak perlu.
 - **Selesai jika:**
   - [x] hasil `EXPLAIN` terdokumentasi — `docs/perf/EXPLAIN.md` + raw `explain-raw.txt`: Q1–Q5 memakai indek, tanpa `ALL`/filesort; data 10.000/10.000/10.000/20.000.
-    - [x] perbaikan indeks dibuat lewat **migrasi baru** bila perlu — tidak perlu: indek yang dipakai ada (`idx_products_active_name`, `transactions_user_id_created_at_index`, `transactions_created_at_index`/`idx_sales_created`, unik `sale_items`, `idx_sm_product_created`); T-35 menyelaraskan nama.
+    - [x] perbaikan indeks dibuat lewat **migrasi baru** bila perlu — tidak perlu: indek yang dipakai ada (`idx_products_active_name`, `transactions_user_id_created_at_index`, `transactions_created_at_index`/`idx_sales_created`, unik `sale_items`, `idx_sm_product_created`); T-35 telah menyelaraskan nama.
     - **Bukti:** `php artisan perf:seed` → 10.000/10.000/10.000/20.000; EXPLAIN di `docs/perf/EXPLAIN.md`; full suite 110/110.
 
 ---
 
 ### FASE 6 — Klien (Vue)
 
-#### [R] T-27 · Kerangka klien `[70%]` · M · M
+#### [x] T-27 · Kerangka klien `[70%]` · M · M
 - **Bergantung pada:** T-03, T-07
 - **Keputusan terkait:** D-06 (penyimpanan token), dikonfirmasi
 - **Terkait:** FR-50, FR-54; `ARCHITECTURE.md` §10
@@ -537,7 +537,7 @@ dan jangan mengubah bagian lain.
 - **Selesai jika:**
   - [x] guard bekerja
   - [x] error dipetakan seragam
-  - [ ] 401 mengarahkan ke login
+  - [x] 401 mengarahkan ke login (divalidasi lewat UI: token dibuang, kirim API, URL → /login)
 
 #### [x] T-28 · Halaman login `[70%]` · S · M
 - **Bergantung pada:** T-27
@@ -593,21 +593,22 @@ dan jangan mengubah bagian lain.
 
 ### FASE 7 — Integrasi & Finalisasi
 
-#### [ ] T-34 · Integrasi & validasi end-to-end `[campuran]` · L · M
+#### [x] T-34 · Integrasi & validasi end-to-end `[campuran]` · L · M
 - **Bergantung pada:** T-31, T-32, T-33, T-25
 - **Terkait:** FR-50…FR-54; TC-25; semua HP dan EC
 - **Deskripsi:** jalankan seluruh alur Klien → API → DB untuk kasir dan admin; uji manual EC-01, EC-02, EC-11, EC-17, EC-19 lewat UI; perbaiki bug lintas lapisan.
+  - **Catatan cakupan E2E:** EC-02 diuji otomatis lewat `OnlineOrderContentionTest` (T-24) karena mensimulasikan dua sesi bersamaan; EC-17 di level API (`CheckoutEdgeCaseTest`/TC-21) karena UI membatasi kuantitas lewat tombol −/+ dan batas stok.
 - **Selesai jika:**
-  - [ ] semua FR berprioritas M berfungsi
-  - [ ] seluruh tes otomatis hijau
-  - [ ] invarian bersih
+  - [x] semua FR berprioritas M berfungsi — E2E UI: login/role, POS checkout, riwayat, admin produk/stok/online; 409 & 503 dipertahankan di UI
+  - [x] seluruh tes otomatis hijau — `php artisan test`: 111/111, 525 assertions; `npm run build` (vue-tsc + Vite) lulus
+  - [x] invarian bersih — `tools/invariants.sql` 0 baris setelah E2E; `stock < 0` = 0
 
-#### [ ] T-35 · Sinkronisasi dokumen dengan kode `[—]` · M · M
+#### [x] T-35 · Sinkronisasi dokumen dengan kode `[—]` · M · M
 - **Bergantung pada:** T-34
 - **Terkait:** NFR-09; `RULES.md` §14
 - **Deskripsi:** cocokkan skema (DDL), endpoint, kode error, konfigurasi, dan struktur folder di `ARCHITECTURE.md` dengan kode aktual; perbarui `REQUIREMENTS.md` jika perilaku berubah; ubah status asumsi/pertanyaan terbuka.
 - **Selesai jika:**
-  - [ ] tidak ada perbedaan dokumen vs kode (diperiksa lewat daftar periksa per bagian)
+  - [x] tidak ada perbedaan dokumen vs kode — audit §4.3/4.4 (DDL & indeks aktual), §5.1 (struktur), §7.1 (PRODUCT_IN_USE), §9 (path /api/v1 + §9.4 legacy), §14.1 (config constant, LOW_STOCK 10, tanpa env throttle); EXPLAIN.md diperbarui
 
 #### [ ] T-36 · README lengkap `[70%]` · M · M
 - **Bergantung pada:** T-35
@@ -779,6 +780,12 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-13 | T-22 | `ConcurrencyDeadlockTest` + mode `--deadlock` di `concurrency:run`: 200 pasangan/400 worker, batching per-passangan (50 pasangan/batch) agar [P1,P2] vs [P2,P1] benar-benar bersamaan. Final: ok=400 rejected=0 500=0 new_zero=400 invariants=0 exit 0; full suite 104/104, 348 assertions. Cabang uji per-item (tanpa orderBy/ksort) + retries=1: 200 pasangan → 2/400 request SQLSTATE 40001/1213 deadlock; final (single ORDER BY id FOR UPDATE + ksort, retries=3): 400/400, 500=0, invariants=0, exit 0; full suite 104/104. Catatan: single-query PK tanpa orderBy tidak reproduksi 1213 di MariaDB (lock efektif urutan id), jadi demo memakai cabang uji per-item. | Final: diterima 2026-12-13; bukti 1213 dan pemulihan final sudah diuji. |
 | 2026-12-13 | T-23 | `tools/invariants.sql` (5 query: invarian 1, 2, 3, 4a, 4b) + trait `ChecksInvariants`; `ConcurrencyHarnessTest` dan `ConcurrencyDeadlockTest` memanggil `assertInvariantsClean()` (harness memakai final terakhir sebelum pemeriksa); `InvariantCheckerTest` membuktikan deteksi/pemulihan (stok manual 7 vs ledger 10); `StockConstraintTest` TC-18 (4025 `products_stock_non_negative`, stok tak berubah, update valid tetap jalan). Full suite 107/107, 370 assertions. | Jalankan ulang bila schema/query invarian berubah. |
 | 2026-12-13 | T-24 | `concurrency:worker` diperluas (`--channel`, `--user-email`, `--operation=stock-in`, `--adjust`); `OnlineOrderContentionTest` 3 tes/154 assertions: POS 5 item vs online P4×1 5 iterasi (tepat satu menang, cabang stok benar), stock-in vs checkout 5 iterasi (final 5, mutasi +5/−1), kasir 403; full suite 110/110, 522 assertions. | Jalankan ulang bila logika checkout/worker berubah. |
+| 2026-12-13 | T-27 | In Review → Done | Item terakhir 401 → login divalidasi di UI (token dihapus, request API, URL → /login). |
+| 2026-12-13 | T-35 | Backlog → Done | Audit dokumen vs kode: DDL/indeks diselaraskan ke SHOW CREATE TABLE (nama transaksi_* warisan), struktur folder (Laravel root + client Vue), PRODUCT_IN_USE, path /api/v1 + §9.4 admin legacy, §14.1 (config constant, LOW_STOCK 10, hapus baris env throttle yang tidak ada), EXPLAIN.md. Duplikat heading "## 10." dihapus. |
+| 2026-12-13 | T-34 | Backlog → Done | E2E UI (login/role, POS, EC-01/11/19, admin stok, 401, logout) + suite 110/110 & build lulus + invarian 0 baris. Dua bug UI diperbaiki (logout redirect, masalah stok lama). Lihat `docs/E2E-T-34.md`. |
+| 2026-12-13 | T-25 | Backlog → Done | Opsi B k6 + 4 worker + proxy: 220 iterasi (120 checkout 201, 40 stock-in 200, 60 baca 200), 0 5xx/0 status tak terduga, invarian 0 baris, Threads_connected 1. Bukti `docs/load/T-25.md`. |
+| 2026-12-13 | T-34 | E2E menemukan 3 bug UI: (a) logout tidak navigasi ke /login; (b) menghapus item bermasalah menampilkan masalah stok lama; (c) label nav "Kasir" untuk admin. | Diperbaiki di `MainLayout.vue` dan `stores/cart.ts`; divalidasi ulang lewat UI (logout → /login, hapus item → masalah hilang). Build & suite tes lulus. |
+| 2026-12-13 | T-35 | Dokumen masih berbeda dari kode: §4.3 memakai kolom/prefix lama (varchar 100/150, enum cashier, decimal 18,2), §5.1 struktur server/ lama, §9 path tanpa /api/v1 dan tanpa endpoint admin legacy, §14.1 contoh LOW_STOCK 5 + baris env throttle yang tidak diimplementasi. | Diselaraskan di ARCHITECTURE.md (DDL aktual, indeks aktual, §9.4, catatan config constant) dan docs/perf/EXPLAIN.md; tanpa perubahan perilaku kode. |
 | 2026-12-13 | T-26/T-11/T-16 | `LargeDataSeeder` + `perf:seed`: products/sales/sale_items 10.000, stock_movements 20.000; ANALYZE. EXPLAIN Q1–Q5: Q1 `ref` `idx_products_active_name`; Q2/Q3 memakai indek `transactions_*` warisan (`idx_sales_created` juga ada); Q4 unik sale_items + PK produk; Q5 `idx_sm_product_created`; tanpa ALL/filesort. Tidak perlu migrasi indeks baru; `docs/perf/EXPLAIN.md`. T-11/T-16 EXPLAIN dicatat dan Done. | Jalankan ulang bila data/query berubah. |
 
 ### 9.3 Pelanggaran aturan oleh AI (bahan refleksi & presentasi)
