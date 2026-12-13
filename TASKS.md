@@ -72,7 +72,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | `[x]` | T-21 | Tes edge case lengkap | 5 | 30% | L | M | Done |
 | `[x]` | T-22 | Uji deadlock (EC-04) | 5 | 30% | M | M | Done |
 | `[x]` | T-23 | Pemeriksa invarian | 5 | 30% | M | M | Done |
-| `[ ]` | T-24 | Pesanan online & berebut stok | 5 | 30% | M | M | Backlog |
+| `[x]` | T-24 | Pesanan online & berebut stok | 5 | 30% | M | M | Done |
 | `[ ]` | T-25 | Uji beban campuran & ketahanan | 5 | 30% | M | M | Backlog |
 | `[ ]` | T-26 | Optimasi query & bukti `EXPLAIN` | 5 | 70% | M | M | Backlog |
 | `[R]` | T-27 | Kerangka klien | 6 | 70% | M | M | In Review |
@@ -115,10 +115,10 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 3/3 |
 | 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 3/5 |
 | 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 1/2 |
-| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 7/10 |
+| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 8/10 |
 | 6 | Klien (Vue) | T-27 … T-33 | 70% | 6/7 |
 | 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 0/5 |
-| | **Total** | | | **28/39** |
+| | **Total** | | | **29/39** |
 
 > Perbarui kolom Progres setiap kartu mencapai `[x]`.
 
@@ -492,17 +492,18 @@ dan jangan mengubah bagian lain.
   - [x] sengaja merusak data (mis. ubah stok manual) membuat pemeriksa **gagal** — `InvariantCheckerTest`: bersih → stok manual 7 (ledger 10) → `stock_ledger` terdeteksi → pulihkan 10 → bersih.
   - [x] TC-18 — `StockConstraintTest`: `UPDATE products SET stock = -1` ditolak (4025 `products_stock_non_negative`), stok tidak berubah; update valid tetap berjalan.
 
-#### [ ] T-24 · Pesanan online & berebut stok `[30%]` · M · M
+#### [x] T-24 · Pesanan online & berebut stok `[30%]` · M · M
 - **Bergantung pada:** T-19
 - **Keputusan terkait:** D-03 (pesanan online disimulasikan), dikonfirmasi
 - **Terkait:** FR-36; BR-17; EC-02, EC-13; TC-10, TC-11; R-ACID-16
 - **Instruksi ke AI:** `POST /online-orders` (admin) memakai `CheckoutService` dengan `channel='online'`; tes POS (5 item termasuk P4) vs online (P4×1) paralel dengan stok P4 = 1; tes stok masuk vs checkout.
 - **Selesai jika:**
-  - [ ] tepat satu menang
-  - [ ] stok P4 = 0 tidak pernah negatif
-  - [ ] bila online menang, POS gagal total (stok P1,P2,P3,P5 utuh)
-  - [ ] invarian bersih
-  - [ ] kasir → 403 pada endpoint ini
+  - [x] tepat satu menang — `OnlineOrderContentionTest` 5 iterasi: tepat satu 201 dan satu 409; POS menang → P1/P2/P3/P5 9 dan P4 0; online menang → P1/P2/P3/P5 10 dan P4 0.
+  - [x] stok P4 = 0 tidak pernah negatif — 5 iterasi kontesi P4; stock-in vs checkout 5 iterasi final P4 = 5 (1+5−1), tanpa negatif.
+  - [x] bila online menang, POS gagal total (stok P1,P2,P3,P5 utuh) — cabang online menang dicatat dan diuji; tidak ada sale POS parsial.
+  - [x] invarian bersih — `assertInvariantsClean()` di setiap iterasi (10 iterasi total).
+  - [x] kasir → 403 pada endpoint ini — `test_cashier_cannot_create_online_order` plus test admin-only yang ada.
+  - **Bukti:** `concurrency:worker` memperluas `--channel`, `--user-email`, `--operation=stock-in`, `--adjust`; full suite 110/110, 522 assertions.
 
 #### [ ] T-25 · Uji beban campuran & ketahanan `[30%]` · M · M
 - **Bergantung pada:** T-20, T-22, T-24
@@ -776,6 +777,7 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-12 | T-21 | `CheckoutEdgeCaseTest` 5/5 (35 assertions): duplikat over-stock 409 tanpa data, harga DB berubah antar transaksi, -1/produk tak ada mixed 422 tanpa data, request ganda kedua 409 tanpa saldo paruh, kuantitas 10000 batas atas 201. Tes existing sudah menutup kosong/51 baris, nonaktif/tak ada, duplikat valid, manipulasi harga. Full suite 103/103, 336 assertions; client build OK. | Jalankan ulang setelah perubahan checkout. |
 | 2026-12-13 | T-22 | `ConcurrencyDeadlockTest` + mode `--deadlock` di `concurrency:run`: 200 pasangan/400 worker, batching per-passangan (50 pasangan/batch) agar [P1,P2] vs [P2,P1] benar-benar bersamaan. Final: ok=400 rejected=0 500=0 new_zero=400 invariants=0 exit 0; full suite 104/104, 348 assertions. Cabang uji per-item (tanpa orderBy/ksort) + retries=1: 200 pasangan → 2/400 request SQLSTATE 40001/1213 deadlock; final (single ORDER BY id FOR UPDATE + ksort, retries=3): 400/400, 500=0, invariants=0, exit 0; full suite 104/104. Catatan: single-query PK tanpa orderBy tidak reproduksi 1213 di MariaDB (lock efektif urutan id), jadi demo memakai cabang uji per-item. | Final: diterima 2026-12-13; bukti 1213 dan pemulihan final sudah diuji. |
 | 2026-12-13 | T-23 | `tools/invariants.sql` (5 query: invarian 1, 2, 3, 4a, 4b) + trait `ChecksInvariants`; `ConcurrencyHarnessTest` dan `ConcurrencyDeadlockTest` memanggil `assertInvariantsClean()` (harness memakai final terakhir sebelum pemeriksa); `InvariantCheckerTest` membuktikan deteksi/pemulihan (stok manual 7 vs ledger 10); `StockConstraintTest` TC-18 (4025 `products_stock_non_negative`, stok tak berubah, update valid tetap jalan). Full suite 107/107, 370 assertions. | Jalankan ulang bila schema/query invarian berubah. |
+| 2026-12-13 | T-24 | `concurrency:worker` diperluas (`--channel`, `--user-email`, `--operation=stock-in`, `--adjust`); `OnlineOrderContentionTest` 3 tes/154 assertions: POS 5 item vs online P4×1 5 iterasi (tepat satu menang, cabang stok benar), stock-in vs checkout 5 iterasi (final 5, mutasi +5/−1), kasir 403; full suite 110/110, 522 assertions. | Jalankan ulang bila logika checkout/worker berubah. |
 
 ### 9.3 Pelanggaran aturan oleh AI (bahan refleksi & presentasi)
 
