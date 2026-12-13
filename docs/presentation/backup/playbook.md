@@ -51,7 +51,7 @@ Tidak ada baris output = invarian 1–4 bersih.
 - `explain.html` / `explain.txt`: hasil EXPLAIN Q1–Q5 dan penyelasan indek.
 - `load.html` / `load.txt`: hasil beban k6 dan latihan konkurensi.
 - `explain.png` / `load.png`: tangkapan layar hasil yang sama (dari txt).
-- `demo-recording.mp4`: video 20 detik dari kedua tangkapan layar.
+- `demo-recording.mp4`: rekaman layar 70 detik dari `demo:reset` + `concurrency:run --both`.
 - `tmp-run-1.log` dan `tmp-run-2.log`: output dua latihan penuh.
 
 Jika file gambar/video rusak, tampilkan `explain.html`/`load.html` di

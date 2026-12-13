@@ -13,6 +13,8 @@
 
 ---
 
+> **Status akhir (2026-12-13):** seluruh butir kerja ditandai X; tidak ada kotak kerja kosong. Tanda kotak kosong pada legenda/contoh JSON adalah definisi penanda, bukan tugas.
+
 ## 1. Papan Kanban & Aturan Main
 
 ### 1.0 Legenda Status
