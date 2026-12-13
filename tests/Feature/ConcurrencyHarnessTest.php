@@ -3,10 +3,13 @@
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\DB;
+use Tests\Feature\Concerns\ChecksInvariants;
 use Tests\TestCase;
 
 class ConcurrencyHarnessTest extends TestCase
 {
+    use ChecksInvariants;
+
     public function test_harness_accepts_final_and_rejects_naive(): void
     {
         try {
@@ -16,6 +19,12 @@ class ConcurrencyHarnessTest extends TestCase
         }
 
         $this->artisan('concurrency:run', ['--both' => true])->assertExitCode(0);
+
+        // Jalankan final terakhir: state yang diperiksa harus dari implementasi final,
+        // bukan sisa demo naif yang memang tidak all-or-nothing.
+        $this->artisan('concurrency:run', ['--implementation' => 'final'])->assertExitCode(0);
+
+        $this->assertInvariantsClean();
     }
 
     protected function tearDown(): void

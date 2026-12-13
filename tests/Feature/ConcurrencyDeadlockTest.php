@@ -6,10 +6,13 @@ use App\Models\Sale;
 use App\Models\SaleItem;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
+use Tests\Feature\Concerns\ChecksInvariants;
 use Tests\TestCase;
 
 class ConcurrencyDeadlockTest extends TestCase
 {
+    use ChecksInvariants;
+
     public function test_200_pairs_opposite_orders_have_no_500_and_clean_invariants(): void
     {
         try {
@@ -36,26 +39,7 @@ class ConcurrencyDeadlockTest extends TestCase
 
         $this->assertSame(400, Sale::count());
         $this->assertSame(800, SaleItem::count());
-        $this->assertSame(0, $this->invariantsClean());
-    }
-
-    private function invariantsClean(): int
-    {
-        $queries = [
-            'SELECT id, stock FROM products WHERE stock < 0',
-            'SELECT p.id, p.stock, COALESCE(SUM(m.quantity_change), 0) AS ledger FROM products p LEFT JOIN stock_movements m ON m.product_id = p.id GROUP BY p.id, p.stock HAVING p.stock <> ledger',
-            'SELECT s.id, s.total_amount, COALESCE(SUM(i.subtotal), 0) AS items_total FROM sales s LEFT JOIN sale_items i ON i.sale_id = s.id GROUP BY s.id, s.total_amount HAVING items_total <> s.total_amount',
-            "SELECT i.id FROM sale_items i LEFT JOIN stock_movements m ON m.sale_id = i.sale_id AND m.product_id = i.product_id AND m.type = 'sale' WHERE m.id IS NULL OR m.quantity_change <> -i.quantity",
-            'SELECT s.id FROM sales s LEFT JOIN sale_items i ON i.sale_id = s.id WHERE i.id IS NULL',
-        ];
-
-        $violations = 0;
-
-        foreach ($queries as $sql) {
-            $violations += count(DB::select($sql));
-        }
-
-        return $violations;
+        $this->assertInvariantsClean();
     }
 
     protected function tearDown(): void

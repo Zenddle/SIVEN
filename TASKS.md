@@ -71,7 +71,7 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | `[x]` | T-20 | Pemetaan error DB, retry deadlock, lock timeout | 5 | 30% | M | M | Done |
 | `[x]` | T-21 | Tes edge case lengkap | 5 | 30% | L | M | Done |
 | `[x]` | T-22 | Uji deadlock (EC-04) | 5 | 30% | M | M | Done |
-| `[ ]` | T-23 | Pemeriksa invarian | 5 | 30% | M | M | Backlog |
+| `[x]` | T-23 | Pemeriksa invarian | 5 | 30% | M | M | Done |
 | `[ ]` | T-24 | Pesanan online & berebut stok | 5 | 30% | M | M | Backlog |
 | `[ ]` | T-25 | Uji beban campuran & ketahanan | 5 | 30% | M | M | Backlog |
 | `[ ]` | T-26 | Optimasi query & bukti `EXPLAIN` | 5 | 70% | M | M | Backlog |
@@ -115,10 +115,10 @@ Setiap kartu (judul `#### [ ] T-xx`), baris di **Papan Status**, dan butir krite
 | 2 | Auth & Keamanan | T-07 … T-09 | 30% (keamanan) | 3/3 |
 | 3 | Produk & Stok | T-10 … T-14 | 70% (stok = 30%) | 3/5 |
 | 4 | Checkout naif & riwayat | T-15, T-16 | 70% | 1/2 |
-| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 6/10 |
+| 5 | **The 30% Hard Problem** | T-17 … T-26 | **30%** | 7/10 |
 | 6 | Klien (Vue) | T-27 … T-33 | 70% | 6/7 |
 | 7 | Integrasi & Finalisasi | T-34 … T-38 | campuran | 0/5 |
-| | **Total** | | | **27/39** |
+| | **Total** | | | **28/39** |
 
 > Perbarui kolom Progres setiap kartu mencapai `[x]`.
 
@@ -483,13 +483,14 @@ dan jangan mengubah bagian lain.
   - [x] **Bukti deadlock:** cabang uji berlocking per-item sesuai urutan keranjang (tanpa orderBy/ksort) dengan retries=1 menghasilkan 2/400 request `SQLSTATE[40001] 1213 Deadlock found when trying to get lock` pada 200 pasangan; setelah dipulihkan ke cabang final (single `SELECT ... WHERE id IN (...) ORDER BY id FOR UPDATE` + ksort, retries=3), 200 pasangan lagi: ok=400, 500=0, invariants=0, exit 0. Catatan teknis: menghapus orderBy pada single-query PK saja tidak memunculkan 1213 di MariaDB 10.4 (lock efektif berurutan id), karena itu demo memakai cabang uji per-item untuk menonjolkan urutan lock; produksi memakai single query terurut.
 - **Keputusan/demo (2026-12-13):** bukti deadlock diketik dengan cabang uji per-item (vulnerable), lalu cabang final dipulihkan dan lolos 200 pasangan; bukan klaim bahwa single-query PK tanpa orderBy sendiri menghasilkan deadlock di MariaDB. Penjelasan ini dicatat agar presentasi tidak menyangkal hasil pengujian single-query.
 
-#### [ ] T-23 · Pemeriksa invarian `[30%]` · M · M
+#### [x] T-23 · Pemeriksa invarian `[30%]` · M · M
 - **Bergantung pada:** T-17
 - **Terkait:** TC-18, TC-19; `ARCHITECTURE.md` §4.5; R-TEST-07
 - **Instruksi ke AI:** simpan query invarian di `tools/invariants.sql` + helper tes yang menjalankannya dan **gagal bila ada baris**; pasang pada akhir setiap tes konkurensi; tes TC-18 (CHECK menolak `stock = -1`).
 - **Selesai jika:**
-  - [ ] semua tes konkurensi memanggil pemeriksa
-  - [ ] sengaja merusak data (mis. ubah stok manual) membuat pemeriksa **gagal** (membuktikan pemeriksa bekerja)
+  - [x] semua tes konkurensi memanggil pemeriksa — `ConcurrencyHarnessTest` dan `ConcurrencyDeadlockTest` memakai `ChecksInvariants` dan `assertInvariantsClean()`; `tools/invariants.sql` berisi 5 query (invarian 1, 2, 3, 4a, 4b).
+  - [x] sengaja merusak data (mis. ubah stok manual) membuat pemeriksa **gagal** — `InvariantCheckerTest`: bersih → stok manual 7 (ledger 10) → `stock_ledger` terdeteksi → pulihkan 10 → bersih.
+  - [x] TC-18 — `StockConstraintTest`: `UPDATE products SET stock = -1` ditolak (4025 `products_stock_non_negative`), stok tidak berubah; update valid tetap berjalan.
 
 #### [ ] T-24 · Pesanan online & berebut stok `[30%]` · M · M
 - **Bergantung pada:** T-19
@@ -774,6 +775,7 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-12 | T-20 | `CheckoutErrorMappingTest` 6/6 (18 assertions): 1205/2006 → 503 `TRY_AGAIN`, 1213 setelah retry → 503, batas retry 3 attempts terverifikasi, 3819 → 409 + log warning, session `innodb_lock_wait_timeout=5`. Full suite 98/98, 301 assertions; client build OK. | Jalankan ulang setelah perubahan checkout. |
 | 2026-12-12 | T-21 | `CheckoutEdgeCaseTest` 5/5 (35 assertions): duplikat over-stock 409 tanpa data, harga DB berubah antar transaksi, -1/produk tak ada mixed 422 tanpa data, request ganda kedua 409 tanpa saldo paruh, kuantitas 10000 batas atas 201. Tes existing sudah menutup kosong/51 baris, nonaktif/tak ada, duplikat valid, manipulasi harga. Full suite 103/103, 336 assertions; client build OK. | Jalankan ulang setelah perubahan checkout. |
 | 2026-12-13 | T-22 | `ConcurrencyDeadlockTest` + mode `--deadlock` di `concurrency:run`: 200 pasangan/400 worker, batching per-passangan (50 pasangan/batch) agar [P1,P2] vs [P2,P1] benar-benar bersamaan. Final: ok=400 rejected=0 500=0 new_zero=400 invariants=0 exit 0; full suite 104/104, 348 assertions. Cabang uji per-item (tanpa orderBy/ksort) + retries=1: 200 pasangan → 2/400 request SQLSTATE 40001/1213 deadlock; final (single ORDER BY id FOR UPDATE + ksort, retries=3): 400/400, 500=0, invariants=0, exit 0; full suite 104/104. Catatan: single-query PK tanpa orderBy tidak reproduksi 1213 di MariaDB (lock efektif urutan id), jadi demo memakai cabang uji per-item. | Final: diterima 2026-12-13; bukti 1213 dan pemulihan final sudah diuji. |
+| 2026-12-13 | T-23 | `tools/invariants.sql` (5 query: invarian 1, 2, 3, 4a, 4b) + trait `ChecksInvariants`; `ConcurrencyHarnessTest` dan `ConcurrencyDeadlockTest` memanggil `assertInvariantsClean()` (harness memakai final terakhir sebelum pemeriksa); `InvariantCheckerTest` membuktikan deteksi/pemulihan (stok manual 7 vs ledger 10); `StockConstraintTest` TC-18 (4025 `products_stock_non_negative`, stok tak berubah, update valid tetap jalan). Full suite 107/107, 370 assertions. | Jalankan ulang bila schema/query invarian berubah. |
 
 ### 9.3 Pelanggaran aturan oleh AI (bahan refleksi & presentasi)
 
