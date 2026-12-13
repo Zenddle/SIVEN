@@ -19,7 +19,9 @@ class ConcurrencyRunCommand extends Command
         {--requests=20 : jumlah request paralel}
         {--stock=5 : stok produk untuk skenario kontensi}
         {--database=koperasi_test : database uji (harus berakhiran _test)}
-        {--both : jalankan final dan naive}';
+        {--both : jalankan final dan naif}
+        {--deadlock : jalankan uji deadlock 200 pasangan}
+        {--iterations=200 : jumlah pasangan untuk mode deadlock}';
 
     protected $description = 'Jalankan harness konkurensi pada database uji dan bandingkan final vs naif.';
 
@@ -34,6 +36,15 @@ class ConcurrencyRunCommand extends Command
         }
 
         $this->useDatabase($database);
+
+        if ($this->option('deadlock')) {
+            $iterations = (int) $this->option('iterations');
+            $this->resetDatabase();
+            $result = $this->runDeadlock($iterations);
+            $this->reportDeadlock($result, $iterations);
+
+            return $this->deadlockMatches($result, $iterations) ? 0 : 1;
+        }
 
         $implementations = $this->option('both')
             ? ['final', 'naive']
@@ -267,5 +278,133 @@ class ConcurrencyRunCommand extends Command
             && $result['stock_p1'] === 10
             && $result['sales'] === 0
             && $result['items'] === 0;
+    }
+
+    /**
+     * @return array{ok:int, rejected:int, error:int, stock1:int, stock2:int, sales:int, items:int, new_zero:int, invariants:int}
+     */
+    private function runDeadlock(int $iterations): array
+    {
+        $admin = User::where('email', 'admin@siven.com')->firstOrFail();
+        $firstProductId = (int) Product::max('id') + 1;
+
+        foreach (range(1, 400) as $index) {
+            Product::factory()->withStock(2, $admin)->create(['is_active' => true]);
+        }
+
+        $pairs = [];
+
+        for ($index = 0; $index < $iterations; $index++) {
+            $first = $firstProductId + ($index * 2);
+            $second = $first + 1;
+            $pairs[] = [
+                $this->workerCommand([
+                    ['product_id' => $first, 'quantity' => 1],
+                    ['product_id' => $second, 'quantity' => 1],
+                ]),
+                $this->workerCommand([
+                    ['product_id' => $second, 'quantity' => 1],
+                    ['product_id' => $first, 'quantity' => 1],
+                ]),
+            ];
+        }
+
+        $results = collect();
+
+        foreach (array_chunk($pairs, 50) as $batchPairs) {
+            $batchResults = Process::pool(function (Pool $pool) use ($batchPairs): void {
+                foreach ($batchPairs as $pair) {
+                    $pool->command($pair[0]);
+                    $pool->command($pair[1]);
+                }
+            })->run();
+
+            $results = $results->merge($batchResults);
+        }
+
+        $counts = [201 => 0, 409 => 0, 500 => 0];
+
+        foreach ($results as $process) {
+            if (preg_match('/RESULT (\d{3})/', $process->output(), $matches) === 1) {
+                $code = (int) $matches[1];
+                $counts[$code] = ($counts[$code] ?? 0) + 1;
+
+                continue;
+            }
+
+            $counts[500]++;
+        }
+
+        return [
+            'ok' => $counts[201] ?? 0,
+            'rejected' => $counts[409] ?? 0,
+            'error' => $counts[500] ?? 0,
+            'stock1' => (int) Product::find(1)->stock,
+            'stock2' => (int) Product::find(2)->stock,
+            'sales' => Sale::count(),
+            'items' => SaleItem::count(),
+            'new_zero' => Product::whereBetween('id', [$firstProductId, $firstProductId + 399])->where('stock', 0)->count(),
+            'invariants' => $this->invariantsClean(),
+        ];
+    }
+
+    private function workerCommand(array $items): array
+    {
+        return [
+            PHP_BINARY,
+            base_path('artisan'),
+            'concurrency:worker',
+            '--database=koperasi_test',
+            '--implementation=final',
+            '--items='.json_encode($items),
+            '--cashier-email=kasir@siven.com',
+        ];
+    }
+
+    private function reportDeadlock(array $result, int $iterations): void
+    {
+        $this->line(sprintf(
+            'deadlock: pairs=%d ok=%d rejected=%d 500=%d stock1=%d stock2=%d sales=%d items=%d new_zero=%d invariants=%d',
+            $iterations,
+            $result['ok'],
+            $result['rejected'],
+            $result['error'],
+            $result['stock1'],
+            $result['stock2'],
+            $result['sales'],
+            $result['items'],
+            $result['new_zero'],
+            $result['invariants'],
+        ));
+    }
+
+    private function deadlockMatches(array $result, int $iterations): bool
+    {
+        return $result['ok'] === $iterations * 2
+            && $result['rejected'] === 0
+            && $result['error'] === 0
+            && $result['invariants'] === 0
+            && $result['new_zero'] === $iterations * 2
+            && $result['stock1'] > 0
+            && $result['stock2'] > 0;
+    }
+
+    private function invariantsClean(): int
+    {
+        $queries = [
+            'SELECT id, stock FROM products WHERE stock < 0',
+            'SELECT p.id, p.stock, COALESCE(SUM(m.quantity_change), 0) AS ledger FROM products p LEFT JOIN stock_movements m ON m.product_id = p.id GROUP BY p.id, p.stock HAVING p.stock <> ledger',
+            'SELECT s.id, s.total_amount, COALESCE(SUM(i.subtotal), 0) AS items_total FROM sales s LEFT JOIN sale_items i ON i.sale_id = s.id GROUP BY s.id, s.total_amount HAVING items_total <> s.total_amount',
+            "SELECT i.id FROM sale_items i LEFT JOIN stock_movements m ON m.sale_id = i.sale_id AND m.product_id = i.product_id AND m.type = 'sale' WHERE m.id IS NULL OR m.quantity_change <> -i.quantity",
+            'SELECT s.id FROM sales s LEFT JOIN sale_items i ON i.sale_id = s.id WHERE i.id IS NULL',
+        ];
+
+        $violations = 0;
+
+        foreach ($queries as $sql) {
+            $violations += count(DB::select($sql));
+        }
+
+        return $violations;
     }
 }
