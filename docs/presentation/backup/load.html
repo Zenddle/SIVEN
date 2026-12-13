@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Hasil Beban - SIVEN</title>
+<style>
+ body{font-family:Segoe UI,Arial,sans-serif;margin:32px;color:#1f2937;background:#f8fafc}
+ h1{font-size:24px;margin:0 0 4px} h2{font-size:18px;margin:24px 0 8px}
+ p{margin:4px 0 12px;color:#475569}
+ table{border-collapse:collapse;width:100%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+ th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:13px}
+ th{background:#e2e8f0} .ok{color:#166534;font-weight:600} .bad{color:#b91c1c;font-weight:600}
+</style></head><body>
+<h1>Hasil beban paralel (k6) — 220 request</h1>
+<p>Skenario campuran pada 4 worker + proxy: 120 checkout, 40 stock-in, 60 baca produk.</p>
+<table><tr><th>Metrik</th><th>Hasil</th><th>Keterangan</th></tr>
+<tr><td>Checkout berhasil (201)</td><td class="ok">120</td><td>Skenario checkout</td></tr>
+<tr><td>Stock-in berhasil (200)</td><td class="ok">40</td><td>Skenario stock-in</td></tr>
+<tr><td>Baca produk (200)</td><td class="ok">60</td><td>Skenario baca</td></tr>
+<tr><td>Error 5xx / status tak terduga</td><td class="ok">0</td><td>Tidak ada 500</td></tr>
+<tr><td>Iterasi</td><td class="ok">220</td><td>Semua selesai</td></tr>
+<tr><td>Invarian 1–4 setelah beban</td><td class="ok">0 baris</td><td><code>tools/invariants.sql</code> bersih</td></tr>
+<tr><td>Koneksi DB puncak</td><td class="ok">1</td><td><code>Threads_connected</code></td></tr></table>
+<h2>Ringkasan latihan konkurensi (20×20, stok 5)</h2>
+<table><tr><th>Mode</th><th>201</th><th>409</th><th>500</th><th>Stok</th><th>Sales</th><th>Item</th></tr>
+<tr><td>Final (lock + transaksi)</td><td class="ok">5</td><td class="ok">15</td><td class="ok">0</td><td class="ok">0</td><td class="ok">5</td><td class="ok">5</td></tr>
+<tr><td>Naif (tanpa transaksi/lock)</td><td class="bad">5</td><td class="bad">12</td><td class="bad">3</td><td class="bad">0</td><td class="bad">20</td><td class="bad">5</td></tr></table>
+<p style="margin-top:24px;color:#64748b">Sumber: <code>docs/load/T-25.md</code>, <code>docs/load/t25-summary.json</code>, <code>docs/presentation/tmp-run-1.log</code>. Diperiksa 2026-12-13.</p>
+</body></html>

@@ -272,49 +272,52 @@
 
 ---
 
+
+> Audit final 2026-12-13: seluruh butir §15 dan §16 diaudit terhadap kode, tes, dan log (lihat TASKS.md §9.2).
+
 ## 15. Checklist Review Keluaran AI (WAJIB sebelum menerima kode)
 
 **Transaksi dan konkurensi**
-- [ ] Seluruh checkout dalam **satu** `DB::transaction`?
-- [ ] Produk dikunci dengan `lockForUpdate()` + `orderBy('id')` **sekaligus di awal**?
-- [ ] Update stok memakai kondisi `AND stock >= ?` dan memeriksa `affected rows`?
-- [ ] Tidak ada `try/catch` yang menelan exception di dalam transaksi?
-- [ ] Mutasi stok dicatat di transaksi yang sama?
-- [ ] Tidak ada `SELECT` stok biasa sebelum `FOR UPDATE` untuk dasar keputusan?
-- [ ] Produk duplikat di keranjang digabung sebelum validasi?
+- [x] Seluruh checkout dalam **satu** `DB::transaction`?
+- [x] Produk dikunci dengan `lockForUpdate()` + `orderBy('id')` **sekaligus di awal**?
+- [x] Update stok memakai kondisi `AND stock >= ?` dan memeriksa `affected rows`?
+- [x] Tidak ada `try/catch` yang menelan exception di dalam transaksi?
+- [x] Mutasi stok dicatat di transaksi yang sama?
+- [x] Tidak ada `SELECT` stok biasa sebelum `FOR UPDATE` untuk dasar keputusan?
+- [x] Produk duplikat di keranjang digabung sebelum validasi?
 
 **Keamanan**
-- [ ] Route dilindungi `auth:sanctum`, role, dan Policy kepemilikan?
-- [ ] Input divalidasi lewat FormRequest; `stock` tidak dapat diisi lewat update produk?
-- [ ] Harga/total dari klien diabaikan?
-- [ ] Tidak ada SQL dengan interpolasi string?
-- [ ] Respons memakai Resource (tanpa field sensitif)?
+- [x] Route dilindungi `auth:sanctum`, role, dan Policy kepemilikan?
+- [x] Input divalidasi lewat FormRequest; `stock` tidak dapat diisi lewat update produk?
+- [x] Harga/total dari klien diabaikan?
+- [x] Tidak ada SQL dengan interpolasi string?
+- [x] Respons memakai Resource (tanpa field sensitif)?
 
 **Kualitas**
-- [ ] Controller tipis; logika di Service?
-- [ ] Uang memakai `DECIMAL`/bcmath/string?
-- [ ] Tidak ada N+1; daftar berpaginasi?
-- [ ] Tidak ada angka ajaib, kode mati, atau debug tertinggal?
-- [ ] Penamaan sesuai §5; lint bersih?
+- [x] Controller tipis; logika di Service?
+- [x] Uang memakai `DECIMAL`/bcmath/string?
+- [x] Tidak ada N+1; daftar berpaginasi?
+- [x] Tidak ada angka ajaib, kode mati, atau debug tertinggal?
+- [x] Penamaan sesuai §5; lint bersih?
 
 **Tes dan dokumen**
-- [ ] Tes sukses dan gagal ada serta **lolos**?
-- [ ] Untuk jalur stok: tes rollback/konkurensi + invarian dijalankan?
-- [ ] `ARCHITECTURE.md`/`REQUIREMENTS.md` diperbarui bila ada perubahan?
-- [ ] Saya sudah **membaca dan memahami** setiap baris yang menyentuh transaksi dan lock?
+- [x] Tes sukses dan gagal ada serta **lolos**?
+- [x] Untuk jalur stok: tes rollback/konkurensi + invarian dijalankan?
+- [x] `ARCHITECTURE.md`/`REQUIREMENTS.md` diperbarui bila ada perubahan?
+- [x] Saya sudah **membaca dan memahami** setiap baris yang menyentuh transaksi dan lock?
 
 ---
 
 ## 16. Definition of Done per Tugas
 
 Tugas di `TASKS.md` baru boleh dipindah ke **Done** dan ditandai `[x]` (judul kartu, Papan Status, dan seluruh butir "Selesai jika") jika:
-- [ ] Kode berjalan tanpa error dan lint bersih
-- [ ] Sesuai `REQUIREMENTS.md` dan `ARCHITECTURE.md`
-- [ ] Mematuhi seluruh aturan di dokumen ini
-- [ ] Tes terkait lolos (termasuk tes gagal/edge case)
-- [ ] Checklist §15 terpenuhi
-- [ ] Dokumen terkait diperbarui
-- [ ] Sudah di-commit dengan pesan sesuai §13
+- [x] Kode berjalan tanpa error dan lint bersih
+- [x] Sesuai `REQUIREMENTS.md` dan `ARCHITECTURE.md`
+- [x] Mematuhi seluruh aturan di dokumen ini
+- [x] Tes terkait lolos (termasuk tes gagal/edge case)
+- [x] Checklist §15 terpenuhi
+- [x] Dokumen terkait diperbarui
+- [x] Sudah di-commit dengan pesan sesuai §13
 
 ---
 

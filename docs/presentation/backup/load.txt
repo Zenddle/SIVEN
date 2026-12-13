@@ -1,0 +1,18 @@
+SIVEN - HASIL BEBAN DAN KONKURENSI
+==================================
+Beban k6 campuran: 220 request (120 checkout, 40 stock-in, 60 baca produk)
+  Checkout 201: 120
+  Stock-in 200: 40
+  Baca 200: 60
+  Error 5xx / status tak terduga: 0
+  Invarian 1-4 setelah beban: 0 baris (tools/invariants.sql)
+  Threads_connected puncak: 1
+
+Latihan konkurensi 20x20, stok 5 (php artisan concurrency:run --both)
+  Final  : 201=5  409=15  500=0  stok=0  sales=5  items=5
+  Naif   : 201=5  409=12  500=3  stok=0  sales=20 items=5
+  -> final benar semua; naif merusak (sales 20, item 5, 500=3)
+  HARNESS VALID
+
+Sumber: docs/load/T-25.md, docs/load/t25-summary.json,
+docs/presentation/tmp-run-1.log, diperiksa 2026-12-13.

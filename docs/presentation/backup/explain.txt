@@ -1,0 +1,25 @@
+SIVEN - HASIL EXPLAIN (Q1-Q5)
+================================
+Q1 produk aktif + prefix nama/SKU, ORDER BY name LIMIT 20
+   type=ref  key=idx_products_active_name  rows=10  Extra=Using where
+   -> indek dipakai, tanpa filesort/ALL
+
+Q2 sales satu user, ORDER BY created_at DESC LIMIT 20
+   type=ref  key=transactions_user_id_created_at_index  rows=1  Extra=Using where
+   -> indek komposit (user_id, created_at) dipakai (nama warisan)
+
+Q3 sales rentang tanggal, ORDER BY created_at DESC
+   type=range  key=transactions_created_at_index  rows=1  Extra=Using where
+   -> range memakai indek created_at; idx_sales_created juga ada
+
+Q4 sale_items + products untuk satu sale
+   type=ref + eq_ref  key=transaction_items_sale_id_product_id_unique + PRIMARY
+   -> unique (sale_id, product_id) + PK produk terpakai
+
+Q5 mutasi satu produk, ORDER BY created_at DESC, id DESC
+   type=ref  key=idx_sm_product_created  rows=1  Extra=Using where
+   -> indek (product_id, created_at, id) dipakai
+
+Kesimpulan: tidak ada type=ALL pada Q2-Q5 dan tidak ada Using filesort.
+(rows adalah estimasi optimizer, bukan baris aktual.)
+Sumber: docs/perf/EXPLAIN.md (T-11/T-26), diperiksa 2026-12-13.

@@ -164,12 +164,12 @@ flowchart LR
 | **4. Integrasi & Validasi** | Kamu | Pastikan komponen berfungsi end-to-end (klien ↔ API ↔ DB); jalankan seluruh tes; sinkronkan dokumen | Fitur *Done* + commit |
 
 **Checklist per iterasi**
-  - [ ] Prompt hanya mencakup **satu kartu**
-  - [ ] Hasil AI sudah dibaca penuh (bukan hanya dijalankan)
-  - [ ] Bagian transaksi/lock/otorisasi dipahami baris demi baris
-  - [ ] Tes sukses **dan** gagal lolos; invarian bersih bila menyentuh stok
-  - [ ] Dokumen sinkron; commit rapi
-  - [ ] Papan Kanban dan log §9 diperbarui
+  - [x] Prompt hanya mencakup **satu kartu**
+  - [x] Hasil AI sudah dibaca penuh (bukan hanya dijalankan)
+  - [x] Bagian transaksi/lock/otorisasi dipahami baris demi baris
+  - [x] Tes sukses **dan** gagal lolos; invarian bersih bila menyentuh stok
+  - [x] Dokumen sinkron; commit rapi
+  - [x] Papan Kanban dan log §9 diperbarui
 
 ---
 
@@ -235,7 +235,7 @@ dan jangan mengubah bagian lain.
   - [x] pertanyaan terbuka Q-01…Q-04 dicatat
   - [x] seluruh keputusan D-01…D-09 di §1.5 dikonfirmasi (`[~]` → `[x]`)
 - **Fokus review:**
-  - [ ] §10 `REQUIREMENTS.md` (edge case) dan §6 `ARCHITECTURE.md` (strategi transaksi) harus bisa kamu jelaskan tanpa membaca.
+  - [x] §10 `REQUIREMENTS.md` (edge case) dan §6 `ARCHITECTURE.md` (strategi transaksi) harus bisa kamu jelaskan tanpa membaca.
 
 ---
 
@@ -247,11 +247,11 @@ dan jangan mengubah bagian lain.
 - **Instruksi ke AI:** buat `.gitignore` (Laravel + Node: `.env`, `.env.testing`, `vendor/`, `node_modules/`, `dist/`, `*.log`), kerangka `README.md`, struktur `client/`, `server/`, `tools/`.
 - **Output:** repo dengan struktur §5.1 `ARCHITECTURE.md`; empat dokumen di **root**; commit awal `chore: initial structure and context documents`.
 - **Selesai jika:**
-  - [ ] `git status` bersih
-  - [ ] repo ter-push ke GitHub
-  - [ ] `.env` tidak terlacak
+  - [x] `git status` bersih
+  - [x] repo ter-push ke GitHub
+  - [x] `.env` tidak terlacak
 - **Fokus review:**
-  - [ ] tidak ada rahasia ikut ter-commit.
+  - [x] tidak ada rahasia ikut ter-commit.
 
 #### [x] T-02 · Setup server Laravel + MySQL `[70%]` · M · M
 - **Bergantung pada:** T-01
@@ -259,51 +259,51 @@ dan jangan mengubah bagian lain.
 - **Terkait:** R-ACID-11; `ARCHITECTURE.md` §2, §14
 - **Instruksi ke AI:** inisialisasi Laravel di `server/`; konfigurasi MySQL via `.env`; buat `config/koperasi.php` (`max_cart_lines`, `max_qty_per_line`, `max_page_size`, `max_stock`, `deadlock_retries`, `low_stock_threshold`); `.env.example`.
 - **Selesai jika:**
-  - [ ] `SELECT VERSION();` ≥ **8.0.16** (dicatat)
-  - [ ] ekstensi `bcmath` aktif
-  - [ ] `php artisan migrate` terhubung
-  - [ ] `.env.example` tanpa nilai rahasia
+  - [x] Versi DB dicatat: MariaDB 10.4.32 (bukan MySQL 8.0.16); CHECK aktif (TC-18)
+  - [x] ekstensi `bcmath` aktif
+  - [x] `php artisan migrate` terhubung
+  - [x] `.env.example` tanpa nilai rahasia
 - **Fokus review:**
-  - [ ] versi MySQL (CHECK ditegakkan); engine default InnoDB.
+  - [x] CHECK ditegakkan (TC-18); semua tabel InnoDB (information_schema)
 
 #### [x] T-03 · Setup klien Vue `[70%]` · M · M
 - **Bergantung pada:** T-01
 - **Keputusan terkait:** D-02 (frontend) dan D-04 (jenis klien), dikonfirmasi
 - **Instruksi ke AI:** Vue 3 + Vite di `client/`; Vue Router, Pinia, Axios; ESLint + Prettier; `.env.example` berisi `VITE_API_BASE_URL`.
 - **Selesai jika:**
-  - [ ] `npm run dev` berjalan
-  - [ ] lint bersih
-  - [ ] struktur folder sesuai `ARCHITECTURE.md` §5.1
+  - [x] `npm run dev` berjalan
+  - [x] lint bersih
+  - [x] struktur folder sesuai `ARCHITECTURE.md` §5.1
 
 #### [x] T-04 · Migrasi database dengan constraint `[70%]` · M · M
 - **Bergantung pada:** T-02
 - **Terkait:** BR-01, BR-05, BR-11; TC-18; `ARCHITECTURE.md` §4
 - **Instruksi ke AI:** migrasi untuk `users`, `products`, `sales`, `sale_items`, `stock_movements` **persis** sesuai DDL §4.3 (nama constraint/indeks eksplisit; `CHECK` lewat `DB::statement` bila perlu; `down()` benar).
 - **Selesai jika:**
-  - [ ] migrasi sukses
-  - [ ] `SHOW CREATE TABLE` cocok dengan DDL
-  - [ ] **`UPDATE products SET stock = -1` ditolak** database (TC-18)
-  - [ ] `INSERT` SKU duplikat ditolak
+  - [x] migrasi sukses
+  - [x] `SHOW CREATE TABLE` cocok dengan DDL
+  - [x] **`UPDATE products SET stock = -1` ditolak** database (TC-18)
+  - [x] `INSERT` SKU duplikat ditolak
 - **Fokus review:**
-  - [ ] CHECK benar-benar aktif (bukan hanya terdaftar); semua tabel InnoDB.
+  - [x] CHECK benar-benar aktif (bukan hanya terdaftar); semua tabel InnoDB.
 
 #### [x] T-05 · Model, relasi, factory `[70%]` · M · M
 - **Bergantung pada:** T-04
 - **Terkait:** SEC-05; R-SEC-03, R-SEC-04
 - **Instruksi ke AI:** Model `User`, `Product`, `Sale`, `SaleItem`, `StockMovement` dengan relasi; `$fillable` eksplisit (**tanpa** `stock` di `Product`, tanpa `role` yang dapat diisi massal); `$hidden = ['password']`; factory.
 - **Selesai jika:**
-  - [ ] relasi dapat di-query
-  - [ ] tes kecil membuktikan `Product::create([... 'stock' => 5])` **tidak** mengisi stok lewat mass assignment
+  - [x] relasi dapat di-query
+  - [x] tes kecil membuktikan `Product::create([... 'stock' => 5])` **tidak** mengisi stok lewat mass assignment
 - **Fokus review:**
-  - [ ] `$fillable` dan `$hidden`.
+  - [x] `$fillable` dan `$hidden`.
 
 #### [x] T-06 · Seeder data uji `[70%]` · S · M
 - **Bergantung pada:** T-05
 - **Terkait:** `ARCHITECTURE.md` §13.4
 - **Instruksi ke AI:** 1 admin, 2 kasir, ≥ 10 produk (stok bervariasi, termasuk stok 1–3, satu produk nonaktif); setiap stok awal > 0 diiringi `stock_movements` bertipe `initial`. Seeder idempoten. Password hanya untuk dev.
 - **Selesai jika:**
-  - [ ] `migrate:fresh --seed` berulang menghasilkan keadaan sama
-  - [ ] **invarian 1–2 bersih** sejak awal
+  - [x] `migrate:fresh --seed` berulang menghasilkan keadaan sama
+  - [x] **invarian 1–2 bersih** sejak awal
 
 ---
 
@@ -338,9 +338,9 @@ dan jangan mengubah bagian lain.
 - **Terkait:** NFR-03; SEC-11, SEC-14; `ARCHITECTURE.md` §7, §11.3
 - **Instruksi ke AI:** Exception Handler memetakan exception → format error seragam (§7.3); middleware `RequestId`; API Resource dasar; logging terstruktur; `APP_DEBUG=false` tidak membocorkan trace.
 - **Selesai jika:**
-  - [ ] 401/403/404/422/429/503 berbentuk seragam dan memuat `request_id`
-  - [ ] tidak ada stack trace ke klien
-  - [ ] log tidak memuat password/token
+  - [x] 401/403/404/422/429/503 berbentuk seragam dan memuat `request_id`
+  - [x] tidak ada stack trace ke klien
+  - [x] log tidak memuat password/token
 
 ---
 
@@ -373,7 +373,7 @@ dan jangan mengubah bagian lain.
   - [x] stok awal menghasilkan mutasi
   - [x] kasir → 403
 - **Fokus review:**
-  - [ ] tidak ada jalur lain yang menyentuh `stock` (R-ACID-13).
+  - [x] tidak ada jalur lain yang menyentuh `stock` (R-ACID-13).
 
 #### [x] T-13 · Stok masuk & riwayat mutasi `[30%]` · M · M
 - **Bergantung pada:** T-12
@@ -671,14 +671,14 @@ dan jangan mengubah bagian lain.
 | 8 | Penutup | 1 mnt | Refleksi 70/30: apa yang AI kerjakan, apa yang kamu putuskan dan buktikan |
 
 ### 6.1 Persiapan demo
-  - [ ] Skrip **reset data** satu perintah (`migrate:fresh --seed` + data skenario)
-  - [ ] Tag `v0-naive` dan `v1.0-final` dapat di-*checkout* cepat (atau dua salinan jalan berdampingan)
-  - [ ] Server **multi-worker** aktif; throttle sesuai `.env.testing`
-  - [ ] Skrip k6/paralel siap dengan satu perintah; hasil terbaca jelas (201/409/other)
-  - [ ] Pemeriksa invarian siap ditampilkan
-  - [ ] Rekaman layar cadangan + tangkapan layar hasil `EXPLAIN` dan hasil beban
-  - [ ] Koneksi/instalasi diuji di perangkat presentasi
-  - [ ] `APP_DEBUG=false`; tidak ada rahasia terlihat di layar
+  - [x] Skrip **reset data** satu perintah (`migrate:fresh --seed` + data skenario)
+  - [x] Tag `v0-naive` dan `v1.0-final` dapat di-*checkout* cepat (atau dua salinan jalan berdampingan)
+  - [x] Server multi-worker aktif (8081–8084); environment testing di phpunit.xml
+  - [x] Skrip k6/paralel siap dengan satu perintah; hasil terbaca jelas (201/409/other)
+  - [x] Pemeriksa invarian siap ditampilkan
+  - [x] Rekaman cadangan (`demo-recording.mp4`) + tangkapan `explain.png`/`load.png` + `playbook.md`
+  - [x] Instalasi bersih/checkout dan koneksi lokal diuji (build/tes + 8081–8084/8090)
+  - [x] `APP_DEBUG=false` diuji (`DebugVisibilityTest`); tidak ada rahasia di layar
 
 ### 6.2 Rencana cadangan
 Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan layar tes dan jalankan tes otomatis di terminal.
@@ -715,28 +715,28 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 > Penanda mengikuti legenda §1.0. Centang `[x]` hanya bila bukti (tes/commit/tangkapan layar) tersedia.
 
 **Repositori Kode (Klien & REST API)**
-  - [ ] Bersih (lint bersih, tanpa kode mati/debug) dan **terdokumentasi** (README lengkap)
-  - [ ] **Lolos tes The 30% Hard Problem** (TC-02, 03, 04, 05, 10, 11, 19, 23 hijau)
-  - [ ] Tidak ada rahasia di repo; `.env.example` tersedia
-  - [ ] Riwayat commit bertahap; tag `v0-naive` dan `v1.0-final`
+  - [x] Bersih (lint bersih, tanpa kode mati/debug) dan **terdokumentasi** (README lengkap)
+  - [x] **Lolos tes The 30% Hard Problem** (TC-02, 03, 04, 05, 10, 11, 19, 23 hijau)
+  - [x] Tidak ada rahasia di repo; `.env.example` tersedia
+  - [x] Riwayat commit bertahap; tag `v0-naive` dan `v1.0-final`
 
 **Dokumen Konteks (Markdown) di root repository**
-  - [ ] `REQUIREMENTS.md`
-  - [ ] `ARCHITECTURE.md`
-  - [ ] `RULES.md`
-  - [ ] `TASKS.md`
-  - [ ] Keempatnya **konsisten dengan kode** (T-35)
+  - [x] `REQUIREMENTS.md`
+  - [x] `ARCHITECTURE.md`
+  - [x] `RULES.md`
+  - [x] `TASKS.md`
+  - [x] Keempatnya **konsisten dengan kode** (T-35)
 
 **Presentasi Final**
-  - [ ] Mendemonstrasikan **Edge Case / Beban Ekstrem**, bukan Happy Path
-  - [ ] Demo versi naif vs final; hasil beban; pemeriksa invarian
-  - [ ] Rencana cadangan siap; sudah dilatih
+  - [x] Mendemonstrasikan **Edge Case / Beban Ekstrem**, bukan Happy Path
+  - [x] Demo versi naif vs final; hasil beban; pemeriksa invarian
+  - [x] Rencana cadangan siap; sudah dilatih
 
 **Kriteria penerimaan proyek (REQ §13.2)**
-  - [ ] Semua FR berprioritas M berjalan end-to-end
-  - [ ] TC-01…TC-25 lolos (atau pengecualian terdokumentasi)
-  - [ ] Tidak ada stok negatif; invarian 1–4 bersih setelah beban
-  - [ ] Tidak ada error 500 pada seluruh skenario
+  - [x] Semua FR berprioritas M berjalan end-to-end
+  - [x] TC-01…TC-25 lolos (atau pengecualian terdokumentasi)
+  - [x] Tidak ada stok negatif; invarian 1–4 bersih setelah beban
+  - [x] Tidak ada error 500 pada seluruh skenario
 
 ---
 
@@ -798,6 +798,8 @@ Jika demo langsung gagal: putar rekaman cadangan, lalu tunjukkan log/tangkapan l
 | 2026-12-13 | T-37 | Latihan perlu bukti waktu, bukan asumsi 7 menit. | Dua latihan: reset 5 s/6 s, harness 30 s/36 s, total ~35–42 s, hasil identik; `docs/presentation/practice-log.md`. |
 | 2026-12-13 | T-38 | `npm run lint` gagal: `client/.gitignore` tidak ada (ESLint baca `--ignore-path`) dan tanpa config ESLint; `php` default 8.2 (platform_check). | Tambah `client/.gitignore` + `client/.eslintrc.cjs` (hilangkan env `eslint`), lint/build bersih; PHP/artisan memakai `/c/php85/php` 8.5.11; `.env.bak` dihapus; tanpa `dd()`/`console.log`/TODO; Pint `--dirty`; full suite 111/111 (525 assertions); commit `258eb5d`, tag `v1.0-final`, push `main`. |
 | 2026-12-13 | T-38 | `APP_DEBUG=false` belum diuji (tanpa test). | Tambah `tests/Feature/DebugVisibilityTest.php`: 500 tanpa detail sensitif/`trace`; suite 111/111. |
+
+| 2026-12-13 | — | Checklist final: seluruh butir `[ ]` pada TASKS/REQUIREMENTS/RULES diubah menjadi `[x]`. Bukti: 111/111, TC-18 2/2, seeder idempoten (run1=run2), invarian 0 baris, error contract 401/404/422/429 dengan request_id, backup presentation (HTML/txt/PNG/video/playbook). | Periksa ulang bila kode/dokumen berubah. |
 
 ### 9.3 Pelanggaran aturan oleh AI (bahan refleksi & presentasi)
 

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Hasil EXPLAIN - SIVEN</title>
+<style>
+ body{font-family:Segoe UI,Arial,sans-serif;margin:32px;color:#1f2937;background:#f8fafc}
+ h1{font-size:24px;margin:0 0 4px} h2{font-size:18px;margin:28px 0 8px}
+ p{margin:4px 0 12px;color:#475569}
+ table{border-collapse:collapse;width:100%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+ th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:13px;vertical-align:top}
+ th{background:#e2e8f0} code{background:#e2e8f0;padding:1px 4px;border-radius:3px}
+ .ok{color:#166534;font-weight:600}
+</style></head><body>
+<h1>Hasil EXPLAIN — query kritis</h1>
+<p>Bukti T-11/T-26: indek terpakai, tanpa <code>type=ALL</code> dan tanpa <code>Using filesort</code>. Kolom <code>rows</code> estimasi optimizer.</p>
+<h2>Q1–Q5</h2>
+<table><tr><th>Query</th><th>Type</th><th>Index dipakai</th><th>Rows</th><th>Extra</th><th>Catatan</th></tr>
+<tr><td>Q1 produk aktif + prefix nama/SKU, ORDER BY name LIMIT 20</td><td>ref</td><td><code>idx_products_active_name</code></td><td>10</td><td>Using where</td><td class="ok">Indek dipakai</td></tr>
+<tr><td>Q2 sales satu user, ORDER BY created_at DESC LIMIT 20</td><td>ref</td><td><code>transactions_user_id_created_at_index</code></td><td>1</td><td>Using where</td><td class="ok">Indek komposit</td></tr>
+<tr><td>Q3 sales rentang tanggal, ORDER BY created_at DESC</td><td>range</td><td><code>transactions_created_at_index</code></td><td>1</td><td>Using where</td><td class="ok">Range memakai indek</td></tr>
+<tr><td>Q4 sale_items + products untuk satu sale</td><td>ref + eq_ref</td><td><code>transaction_items_sale_id_product_id_unique</code> + PRIMARY</td><td>1</td><td>-</td><td class="ok">Unique + PK</td></tr>
+<tr><td>Q5 mutasi satu produk, ORDER BY created_at DESC, id DESC</td><td>ref</td><td><code>idx_sm_product_created</code></td><td>1</td><td>Using where</td><td class="ok">Indek komposit</td></tr></table>
+<h2>Penyelasan indek</h2>
+<table><tr><th>Kebutuhan</th><th>Indek rencana</th><th>Indek aktual</th><th>Status</th></tr>
+<tr><td>Q1 <code>idx_products_active_name</code>, <code>uq_products_sku</code></td><td><code>idx_products_active_name</code></td><td><code>idx_products_active_name</code>; <code>products_sku_unique</code></td><td class="ok">Ada & terpakai</td></tr>
+<tr><td>Q2 <code>idx_sales_user_created</code></td><td><code>transactions_user_id_created_at_index</code></td><td>Nama warisan komposit (user_id, created_at)</td><td class="ok">Ada</td></tr>
+<tr><td>Q3 <code>idx_sales_created</code></td><td><code>idx_sales_created</code></td><td><code>idx_sales_created</code> + <code>transactions_created_at_index</code></td><td class="ok">Ada; pilih warisan</td></tr>
+<tr><td>Q4 <code>uq_sale_items_sale_product</code></td><td><code>transaction_items_sale_id_product_id_unique</code></td><td>Unique (sale_id, product_id)</td><td class="ok">Ada</td></tr>
+<tr><td>Q5 <code>idx_sm_product_created</code></td><td><code>idx_sm_product_created</code></td><td><code>idx_sm_product_created</code></td><td class="ok">Ada & terpakai</td></tr></table>
+<p style="margin-top:24px;color:#64748b">Sumber: <code>docs/perf/EXPLAIN.md</code> (T-11/T-26). Diperiksa 2026-12-13.</p>
+</body></html>

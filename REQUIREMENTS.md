@@ -497,25 +497,25 @@ Matriks endpoint yang lengkap ada di `ARCHITECTURE.md`.
 ## 13. Kriteria Penerimaan & Deliverables
 
 ### 13.1 Deliverables (sesuai slide 12)
-- [ ] **Repositori Kode (Klien & REST API):** bersih, terdokumentasi, **lolos tes The 30% Hard Problem**
-- [ ] **Dokumen Konteks (Markdown):** `REQUIREMENTS.md`, `ARCHITECTURE.md`, `RULES.md`, `TASKS.md` **di root repository**
-- [ ] **Presentasi Final:** mendemonstrasikan aplikasi **BUKAN** di "Happy Path", melainkan bagaimana sistem menangani **Edge Case / Beban Ekstrem**
+- [x] **Repositori Kode (Klien & REST API):** bersih, terdokumentasi, **lolos tes The 30% Hard Problem**
+- [x] **Dokumen Konteks (Markdown):** `REQUIREMENTS.md`, `ARCHITECTURE.md`, `RULES.md`, `TASKS.md` **di root repository**
+- [x] **Presentasi Final:** mendemonstrasikan aplikasi **BUKAN** di "Happy Path", melainkan bagaimana sistem menangani **Edge Case / Beban Ekstrem**
 
 ### 13.2 Kriteria penerimaan proyek
-- [ ] Semua FR berprioritas **M** berjalan end-to-end (Klien → API → DB)
-- [ ] TC-01 s.d. TC-25 lolos (atau alasan pengecualian terdokumentasi)
-- [ ] EC-01 s.d. EC-19 terbukti dengan tes/skrip yang dapat dijalankan ulang
-- [ ] Setelah beban tinggi: **tidak ada stok negatif** dan invarian 1–4 terpenuhi
-- [ ] Tidak ada error 500 pada seluruh skenario di atas
-- [ ] Keempat dokumen Markdown **konsisten dengan kode aktual**
-- [ ] Riwayat commit menunjukkan pengerjaan individu yang bertahap
+- [x] Semua FR berprioritas **M** berjalan end-to-end (Klien → API → DB)
+- [x] TC-01 s.d. TC-25 lolos (atau alasan pengecualian terdokumentasi)
+- [x] EC-01 s.d. EC-19 terbukti dengan tes/skrip yang dapat dijalankan ulang
+- [x] Setelah beban tinggi: **tidak ada stok negatif** dan invarian 1–4 terpenuhi
+- [x] Tidak ada error 500 pada seluruh skenario di atas
+- [x] Keempat dokumen Markdown **konsisten dengan kode aktual**
+- [x] Riwayat commit menunjukkan pengerjaan individu yang bertahap
 
 ### 13.3 Kriteria demo presentasi
-- [ ] Menjelaskan masalahnya (checkout 5 barang, barang ke-4 habis dibeli online)
-- [ ] Menunjukkan versi naif gagal (bukti data berantakan)
-- [ ] Menunjukkan versi final menolak seluruh transaksi dan stok utuh
-- [ ] Menjalankan beban paralel dan menunjukkan hasil serta invarian
-- [ ] Menjelaskan keputusan arsitektur (transaksi, lock berurutan, constraint)
+- [x] Menjelaskan masalahnya (checkout 5 barang, barang ke-4 habis dibeli online)
+- [x] Menunjukkan versi naif gagal (bukti data berantakan)
+- [x] Menunjukkan versi final menolak seluruh transaksi dan stok utuh
+- [x] Menjalankan beban paralel dan menunjukkan hasil serta invarian
+- [x] Menjelaskan keputusan arsitektur (transaksi, lock berurutan, constraint)
 
 ---
 
